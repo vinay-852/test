@@ -5,6 +5,8 @@ import { useForm } from 'react-hook-form';
 import { loginSchema, type LoginInput } from '@approveit/shared';
 import { Button } from '@/components/ui/button';
 import { Field, describedBy } from '@/components/ui/field';
+import { Mail } from 'lucide-react';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Input } from '@/components/ui/input';
 import { ApiClientError } from '@/lib/api';
 import { useLogin } from './useAuth';
@@ -56,6 +58,8 @@ export function LoginForm({ redirectTo = '/dashboard' }: { redirectTo?: string }
             autoComplete="email"
             autoFocus
             required
+            icon={<Mail />}
+            placeholder="you@company.com"
             aria-invalid={Boolean(errors.email)}
             aria-describedby={describedBy('email', errors.email?.message)}
             {...register('email')}
@@ -63,9 +67,8 @@ export function LoginForm({ redirectTo = '/dashboard' }: { redirectTo?: string }
         </Field>
 
         <Field id="password" label="Password" required error={errors.password?.message}>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             required
             autoComplete="current-password"
             aria-invalid={Boolean(errors.password)}

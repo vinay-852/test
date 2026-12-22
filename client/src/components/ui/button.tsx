@@ -1,4 +1,4 @@
-import { Slot } from '@radix-ui/react-slot';
+import { Slot, Slottable } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Loader2 } from 'lucide-react';
 import type { ComponentProps } from 'react';
@@ -50,8 +50,9 @@ export function Button({
       aria-busy={loading || undefined}
       {...props}
     >
+      {/* `asChild` merges onto a single child, so the spinner must not sit beside it. */}
       {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-      {children}
+      <Slottable>{children}</Slottable>
     </Comp>
   );
 }

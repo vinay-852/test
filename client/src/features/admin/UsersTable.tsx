@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ColumnDef } from '@tanstack/react-table';
-import { PencilLine, Search } from 'lucide-react';
+import { PencilLine } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
@@ -26,6 +26,7 @@ import {
 import { EmptyState, ErrorState } from '@/components/ui/async-state';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { SearchInput } from '@/components/ui/search-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { ApiClientError } from '@/lib/api';
@@ -262,18 +263,13 @@ export function UsersTable() {
           <label htmlFor="user-search" className="sr-only">
             Search people
           </label>
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-faint"
-          />
-          <Input
+          <SearchInput
             id="user-search"
-            type="search"
+            label="Search people"
             value={term}
             placeholder="Search people…"
-            className="pl-8"
-            onChange={(event) => {
-              setTerm(event.target.value);
+            onChange={(value) => {
+              setTerm(value);
               setPage(1);
             }}
           />

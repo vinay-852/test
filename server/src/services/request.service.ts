@@ -5,6 +5,7 @@ import {
   type RequestDetailDto,
   type RequestListQuery,
   type RequestListResponse,
+  type Role,
 } from '@approveit/shared';
 import { Types } from 'mongoose';
 import { AuditEventModel } from '../models/auditEvent.model.js';
@@ -328,8 +329,19 @@ export const RequestService = {
     return detailFor(request, requesterId);
   },
 
-  async getById(id: string, requesterId: string): Promise<RequestDetailDto> {
-    return detailFor(await loadOwned(id, requesterId), requesterId);
+  /**
+   * The requester, or oversight (HR/Admin), may read a request; everyone else
+   * gets 404 so the id cannot be probed. HR and Admin are read-only here.
+   */
+  async getById(id: string, requesterId: string, role?: Role): Promise<RequestDetailDto> {
+    const request = await RequestModel.findById(id);
+    if (!request) throw AppError.notFound('Request not found');
+
+    const owner = request.requesterId.toString() === requesterId;
+    const oversight = role === 'HR' || role === 'ADMIN';
+    if (!owner && !oversight) throw AppError.notFound('Request not found');
+
+    return detailFor(request, request.requesterId.toString());
   },
 
   async withdraw(id: string, requesterId: string): Promise<RequestDetailDto> {

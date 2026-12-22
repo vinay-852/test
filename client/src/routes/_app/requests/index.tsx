@@ -1,7 +1,7 @@
 import { zodValidator } from '@tanstack/zod-adapter';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import type { ColumnDef } from '@tanstack/react-table';
-import { ArrowRight, Plus, RotateCcw, Search, X } from 'lucide-react';
+import { ArrowRight, Plus, RotateCcw, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { z } from 'zod';
 import {
@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CardList, DataTable } from '@/components/ui/data-table';
 import { EmptyState, ErrorState } from '@/components/ui/async-state';
-import { Input } from '@/components/ui/input';
+import { SearchInput } from '@/components/ui/search-input';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { useRequestList } from '@/features/requests/hooks';
 import { dayWord, formatDayRange, formatMoney, formatRelative } from '@/lib/format';
@@ -228,21 +228,14 @@ function MyRequestsPage() {
             update({ search: term.trim() || undefined });
           }}
         >
-          <label htmlFor="request-search" className="sr-only">
-            Search requests
-          </label>
-          <div className="relative">
-            <Input
-              id="request-search"
-              type="search"
-              value={term}
-              placeholder="Search requests…"
-              className="pl-8"
-              onChange={(event) => setTerm(event.target.value)}
-              onBlur={() => update({ search: term.trim() || undefined })}
-            />
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-faint" aria-hidden="true" />
-          </div>
+          <SearchInput
+            id="request-search"
+            label="Search requests"
+            value={term}
+            onChange={setTerm}
+            placeholder="Search requests…"
+            onBlur={() => update({ search: term.trim() || undefined })}
+          />
         </form>
 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">

@@ -1,9 +1,9 @@
-import { Info, Search } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ReportingNodeDto } from '@approveit/shared';
 import { RoleBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { SearchInput } from '@/components/ui/search-input';
 import { EmptyState, ErrorState } from '@/components/ui/async-state';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -49,19 +49,13 @@ export function ReportingTreePicker({ userId, value, onSelect, onCancel, classNa
         <label htmlFor="manager-search" className="sr-only">
           Search by name
         </label>
-        <div className="relative">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-faint"
-          />
-          <Input
-            id="manager-search"
-            value={term}
-            onChange={(event) => setTerm(event.target.value)}
-            placeholder="Search by name…"
-            className="pl-8"
-          />
-        </div>
+        <SearchInput
+          id="manager-search"
+          label="Search by name"
+          value={term}
+          onChange={setTerm}
+          placeholder="Search by name…"
+        />
       </div>
 
       <div className="max-h-72 overflow-y-auto rounded-lg border border-line">

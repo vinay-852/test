@@ -1,11 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
-import { Search } from 'lucide-react';
 import { useState } from 'react';
 import type { AuditEventDto } from '@approveit/shared';
 import { UserAvatar } from '@/components/ui/avatar';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { SearchInput } from '@/components/ui/search-input';
 import { EmptyState, ErrorState } from '@/components/ui/async-state';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { apiFetch } from '@/lib/api';
@@ -82,22 +81,16 @@ export function AuditExplorer() {
     <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
       <div>
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <div className="relative max-w-56 flex-1">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-faint"
-            />
-            <Input
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              placeholder="Search the log…"
-              aria-label="Search the audit log"
-              className="pl-8"
-            />
-          </div>
+          <SearchInput
+            className="max-w-56 flex-1"
+            label="Search the audit log"
+            value={search}
+            onChange={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
+            placeholder="Search the log…"
+          />
           <span className="ml-auto text-small text-faint">
             {total} {total === 1 ? 'event' : 'events'}
           </span>

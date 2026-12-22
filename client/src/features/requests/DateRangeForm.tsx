@@ -160,6 +160,7 @@ export function DateRangeForm({
               id="from"
               type="date"
               min={todayIso()}
+              icon={<CalendarDays />}
               aria-invalid={Boolean(errors.from)}
               aria-describedby={describedBy('from', errors.from?.message, 'The first day of the range')}
               {...register('from')}
@@ -190,6 +191,7 @@ export function DateRangeForm({
               id="to"
               type="date"
               min={from || todayIso()}
+              icon={<CalendarDays />}
               aria-invalid={Boolean(errors.to)}
               aria-describedby={describedBy('to', errors.to?.message, 'The last day of the range')}
               {...register('to')}

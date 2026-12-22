@@ -5,7 +5,7 @@ import type { InboxQuery, InboxTab, RequestType } from '@approveit/shared';
 import { PageHeader } from '@/components/molecules/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { SearchInput } from '@/components/ui/search-input';
 import { ErrorState, EmptyState } from '@/components/ui/async-state';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -119,19 +119,13 @@ function InboxPage() {
         </TabsList>
 
         <div className="my-3 flex flex-wrap items-center gap-2">
-          <div className="relative max-w-56 flex-1">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-faint"
-            />
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search requester…"
-              aria-label="Search by requester"
-              className="h-8 pl-8"
-            />
-          </div>
+          <SearchInput
+            className="h-8 max-w-56 flex-1"
+            label="Search by requester"
+            value={search}
+            onChange={setSearch}
+            placeholder="Search requester…"
+          />
 
           {TYPES.map((entry) => (
             <button

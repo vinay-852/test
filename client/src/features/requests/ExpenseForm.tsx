@@ -6,6 +6,7 @@ import { ApprovalPathPreview } from '@/components/molecules/ApprovalPathPreview'
 import { Button } from '@/components/ui/button';
 import { Field, describedBy } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { CalendarDays, IndianRupee, Tag } from 'lucide-react';
 import { previewApprovalPath } from '@/lib/approvalPath';
 import { formatMoney, todayIso } from '@/lib/format';
 
@@ -67,6 +68,8 @@ export function ExpenseForm({
               id="expense-category"
               list="expense-categories"
               autoComplete="off"
+              icon={<Tag />}
+              placeholder="Travel"
               aria-invalid={Boolean(errors.category)}
               aria-describedby={describedBy('expense-category', errors.category?.message, 'Travel, meals, equipment…')}
               {...register('category')}
@@ -86,6 +89,8 @@ export function ExpenseForm({
                 inputMode="decimal"
                 min={1}
                 step="1"
+                icon={<IndianRupee />}
+                placeholder="5,400"
                 aria-invalid={Boolean(errors.amount)}
                 aria-describedby={describedBy('amount', errors.amount?.message, HR_THRESHOLD_HINT)}
                 {...register('amount')}
@@ -103,6 +108,7 @@ export function ExpenseForm({
                 id="expenseDate"
                 type="date"
                 max={todayIso()}
+                icon={<CalendarDays />}
                 aria-invalid={Boolean(errors.expenseDate)}
                 aria-describedby={describedBy('expenseDate', errors.expenseDate?.message, 'Cannot be in the future')}
                 {...register('expenseDate')}

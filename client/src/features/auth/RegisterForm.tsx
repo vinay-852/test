@@ -6,40 +6,10 @@ import { registerSchema, type RegisterInput } from '@approveit/shared';
 import { Button } from '@/components/ui/button';
 import { Field, describedBy } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { PasswordInput, PasswordStrength } from '@/components/ui/password-input';
+import { Mail, UserRound } from 'lucide-react';
 import { ApiClientError } from '@/lib/api';
-import { cn } from '@/lib/utils';
 import { useRegister } from './useAuth';
-
-const RULES: { test: (v: string) => boolean; label: string }[] = [
-  { test: (v) => v.length >= 8, label: '8+ characters' },
-  { test: (v) => /[a-z]/.test(v) && /[A-Z]/.test(v), label: 'Upper and lower case' },
-  { test: (v) => /\d/.test(v), label: 'A number' },
-  { test: (v) => /[^\w\s]/.test(v), label: 'A symbol' },
-];
-
-export function PasswordStrength({ value }: { value: string }) {
-  const passed = RULES.filter((rule) => rule.test(value)).length;
-  const label = passed === 0 ? '' : passed <= 2 ? 'Weak' : passed === 3 ? 'Good' : 'Strong';
-  const colour = passed <= 2 ? 'bg-rejected' : passed === 3 ? 'bg-pending' : 'bg-approved';
-
-  return (
-    <div aria-live="polite">
-      <div className="flex gap-1.5" aria-hidden="true">
-        {RULES.map((_, index) => (
-          <span key={index} className={cn('h-1 flex-1 rounded-full', index < passed ? colour : 'bg-surface-200')} />
-        ))}
-      </div>
-      <p className="mt-1.5 text-small text-muted">{label ? `${label} password` : 'Use 8+ characters with a number and a symbol'}</p>
-      <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-small text-faint">
-        {RULES.map((rule) => (
-          <li key={rule.label} className={cn(rule.test(value) && 'text-approved')}>
-            {rule.test(value) ? '✓' : '•'} {rule.label}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 export function RegisterForm() {
   const registerUser = useRegister();
@@ -91,6 +61,8 @@ export function RegisterForm() {
             autoComplete="name"
             autoFocus
             required
+            icon={<UserRound />}
+            placeholder="Alex Smith"
             aria-invalid={Boolean(errors.name)}
             aria-describedby={describedBy('name', errors.name?.message)}
             {...register('name')}
@@ -103,6 +75,8 @@ export function RegisterForm() {
             type="email"
             autoComplete="email"
             required
+            icon={<Mail />}
+            placeholder="you@company.com"
             aria-invalid={Boolean(errors.email)}
             aria-describedby={describedBy('email', errors.email?.message)}
             {...register('email')}
@@ -110,24 +84,20 @@ export function RegisterForm() {
         </Field>
 
         <Field id="password" label="Password" required error={errors.password?.message}>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             required
             aria-invalid={Boolean(errors.password)}
             aria-describedby="password-strength"
             {...register('password')}
           />
-          <div id="password-strength">
-            <PasswordStrength value={password} />
-          </div>
+          <PasswordStrength id="password-strength" value={password} />
         </Field>
 
         <Field id="confirmPassword" label="Confirm password" required error={errors.confirmPassword?.message}>
-          <Input
+          <PasswordInput
             id="confirmPassword"
-            type="password"
             autoComplete="new-password"
             required
             aria-invalid={Boolean(errors.confirmPassword)}

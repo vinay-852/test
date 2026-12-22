@@ -26,7 +26,7 @@ export const RequestController = {
   },
 
   async detail(req: Request, res: Response) {
-    res.json(ok(await RequestService.getById(idParam(req), userId(req))));
+    res.json(ok(await RequestService.getById(idParam(req), userId(req), req.user?.role)));
   },
 
   async withdraw(req: Request, res: Response) {
