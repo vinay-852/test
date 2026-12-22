@@ -33,7 +33,7 @@ function NotFound() {
         <p className="mt-1 text-body text-muted">The page may have moved, or the link is incorrect.</p>
         <Link
           to="/login"
-          className="mt-6 inline-flex h-9 items-center rounded-md bg-primary-500 px-4 text-body font-semibold text-white hover:bg-primary-600"
+          className="mt-6 inline-flex h-9 items-center rounded-md bg-primary-500 px-4 text-body font-semibold text-white hover:bg-primary-600 dark:text-[#0f1013]"
         >
           Back to sign in
         </Link>

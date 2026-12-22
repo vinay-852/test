@@ -12,16 +12,16 @@ export function AuthTemplate({ children }: { children: ReactNode }) {
     <main className="grid min-h-dvh bg-surface lg:grid-cols-2">
       <section
         aria-labelledby="brand-heading"
-        className="relative hidden overflow-hidden bg-gradient-to-br from-[#f6f4ff] via-[#f3f6ff] to-[#fbf7ff] p-10 lg:flex lg:flex-col"
+        className="relative hidden overflow-hidden bg-gradient-to-br from-[#f6f4ff] via-[#f3f6ff] to-[#fbf7ff] p-10 lg:flex lg:flex-col dark:from-[#171922] dark:via-[#161b28] dark:to-[#151b1e]"
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <span className="absolute top-10 right-10 size-44 rounded-full bg-[#e9e4ff] opacity-70 blur-sm" />
-          <span className="absolute right-28 bottom-16 size-28 rounded-full bg-[#fbe4ea] opacity-70 blur-sm" />
-          <span className="absolute bottom-28 left-16 size-20 rounded-full bg-[#e2f6ee] opacity-80 blur-sm" />
+          <span className="absolute top-10 right-10 size-44 rounded-full bg-[#e9e4ff] opacity-70 blur-sm dark:bg-[#2f3160] dark:opacity-60" />
+          <span className="absolute right-28 bottom-16 size-28 rounded-full bg-[#fbe4ea] opacity-70 blur-sm dark:bg-[#3f2432] dark:opacity-60" />
+          <span className="absolute bottom-28 left-16 size-20 rounded-full bg-[#e2f6ee] opacity-80 blur-sm dark:bg-[#1f4231] dark:opacity-70" />
         </div>
 
         <div className="relative flex items-center gap-2 text-title font-extrabold text-ink">
-          <span className="grid size-9 place-items-center rounded-lg bg-primary-500 text-white" aria-hidden="true">
+          <span className="grid size-9 place-items-center rounded-lg bg-primary-500 text-white dark:text-[#0f1013]" aria-hidden="true">
             <CheckCircle2 className="size-5" />
           </span>
           Approvelt
@@ -50,7 +50,7 @@ export function AuthTemplate({ children }: { children: ReactNode }) {
       <section aria-label="Account" className="flex items-center justify-center bg-surface-50 px-5 py-10">
         <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-e2 sm:p-7">
           <div className="mb-6 flex items-center gap-2 text-title font-extrabold text-ink lg:hidden">
-            <span className="grid size-7 place-items-center rounded-lg bg-primary-500 text-white" aria-hidden="true">
+            <span className="grid size-7 place-items-center rounded-lg bg-primary-500 text-white dark:text-[#0f1013]" aria-hidden="true">
               <CheckCircle2 className="size-4" />
             </span>
             Approvelt

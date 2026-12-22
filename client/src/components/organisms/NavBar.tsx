@@ -47,7 +47,7 @@ export function NavBar() {
         </Button>
 
         <Link to="/dashboard" className="mr-2 flex items-center gap-2 text-title font-extrabold text-ink">
-          <span className="grid size-7 place-items-center rounded-lg bg-primary-500 text-white" aria-hidden="true">
+          <span className="grid size-7 place-items-center rounded-lg bg-primary-500 text-white dark:text-[#0f1013]" aria-hidden="true">
             <CheckCircle2 className="size-4" />
           </span>
           Approvelt

@@ -20,10 +20,10 @@ export function Tooltip({
         <TooltipPrimitive.Content
           side={side}
           sideOffset={6}
-          className={cn('z-50 rounded-md bg-ink px-2.5 py-1 text-small font-medium text-white shadow-e2')}
+          className={cn('z-50 rounded-md bg-ink px-2.5 py-1 text-small font-medium text-surface shadow-e2 dark:bg-surface-200 dark:text-ink')}
         >
           {label}
-          <TooltipPrimitive.Arrow className="fill-ink" />
+          <TooltipPrimitive.Arrow className="fill-ink dark:fill-surface-200" />
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>

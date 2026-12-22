@@ -26,20 +26,29 @@
   --color-surface-100: #f4f5f9;
   --color-surface-200: #eef1f6;
 
+  /* Status colours come in three roles: the text colour, the soft fill and a
+     border, so badges and banners keep contrast in both themes. */
   --color-pending: #c98a12;
   --color-pending-soft: #fdf1d8;
+  --color-pending-line: #f0d49b;
   --color-approved: #2f9e6f;
   --color-approved-soft: #e6f6ee;
+  --color-approved-line: #bfe6d2;
   --color-rejected: #c9483f;
   --color-rejected-soft: #fdeaea;
+  --color-rejected-line: #f3c8c4;
   --color-sent: #7a5af5;
   --color-sent-soft: #f0ecff;
+  --color-sent-line: #d3c8fb;
   --color-withdrawn: #6b7280;
   --color-withdrawn-soft: #eef1f6;
+  --color-withdrawn-line: #d7dae3;
   --color-cancelled: #1f8a9e;
   --color-cancelled-soft: #e2f4f7;
+  --color-cancelled-line: #c3e2ea;
   --color-escalated: #a85a12;
   --color-escalated-soft: #fdf1e4;
+  --color-escalated-line: #f0c9a3;
 
   --color-role-employee: #3d49c9;
   --color-role-employee-soft: #e9ecff;
@@ -103,19 +112,77 @@
     color-scheme: light;
   }
 
+  /*
+   * Dark theme: a neutral grey ladder (hue 286, very low chroma) with the brand
+   * blue lifted for contrast, following the shadcn/ui token convention —
+   * page < surface < raised surface, and translucent borders that let the
+   * surface read through. Status text is lightened and the soft fills become
+   * deep tints of the same hue, never pure black.
+   */
   html.dark {
     color-scheme: dark;
-    --color-ink: #f2f3f8;
-    --color-ink-2: #d5d8e3;
-    --color-muted: #a2a8b8;
-    --color-faint: #8a90a0;
-    --color-line: #2f3547;
-    --color-line-2: #262b3a;
-    --color-page: #141821;
-    --color-surface: #1b1f2b;
-    --color-surface-50: #1b1f2b;
-    --color-surface-100: #20263a;
-    --color-surface-200: #262c3e;
+    --color-ink: #f4f5f7;
+    --color-ink-2: #d6d8de;
+    --color-muted: #a1a5b0;
+    --color-faint: #7f8494;
+    --color-line: rgb(255 255 255 / 0.09);
+    --color-line-2: rgb(255 255 255 / 0.06);
+    --color-page: #0f1013;
+    --color-surface: #17181c;
+    --color-surface-50: #1b1c21;
+    --color-surface-100: #22242a;
+    --color-surface-200: #2a2d34;
+
+    --color-primary-50: #23244a;
+    --color-primary-100: #2b2d5e;
+    --color-primary-200: #3a3d7a;
+    --color-primary-300: #6a74e8;
+    --color-primary-400: #8a92f2;
+    --color-primary-500: #7c86f7;
+    --color-primary-600: #98a0ff;
+    --color-primary-700: #b4baff;
+
+    --color-pending: #e6b45c;
+    --color-pending-soft: #2e2617;
+    --color-pending-line: #4a3b1f;
+    --color-approved: #5fd39b;
+    --color-approved-soft: #14271e;
+    --color-approved-line: #22452f;
+    --color-rejected: #f0857c;
+    --color-rejected-soft: #2c1a19;
+    --color-rejected-line: #4a2725;
+    --color-sent: #b9a5ff;
+    --color-sent-soft: #221b3a;
+    --color-sent-line: #352a55;
+    --color-withdrawn: #a1a5b0;
+    --color-withdrawn-soft: #22242a;
+    --color-withdrawn-line: #34373f;
+    --color-cancelled: #6cc7d8;
+    --color-cancelled-soft: #14262b;
+    --color-cancelled-line: #20414a;
+    --color-escalated: #e9a06a;
+    --color-escalated-soft: #2b2117;
+    --color-escalated-line: #463424;
+
+    --color-role-employee: #b4baff;
+    --color-role-employee-soft: #23244a;
+    --color-role-manager: #c9bcff;
+    --color-role-manager-soft: #262040;
+    --color-role-hr: #f7a3c3;
+    --color-role-hr-soft: #321a24;
+    --color-role-admin: #ecc48b;
+    --color-role-admin-soft: #2e2417;
+    --color-leave: #8db4ff;
+    --color-leave-soft: #17233a;
+    --color-wfh: #7fd7ad;
+    --color-wfh-soft: #14271e;
+    --color-expense: #ecc48b;
+    --color-expense-soft: #2e2417;
+
+    --shadow-e1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-e2: 0 8px 24px rgb(0 0 0 / 0.45);
+    --shadow-e3: 0 16px 40px rgb(0 0 0 / 0.55);
+    --shadow-e4: 0 24px 60px rgb(0 0 0 / 0.65);
   }
 
   body {

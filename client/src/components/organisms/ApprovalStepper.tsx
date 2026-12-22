@@ -78,10 +78,11 @@ export function ApprovalStepper({ request, className }: ApprovalStepperProps) {
       const state = stateOf(step, isCurrent);
       const who = step.approver ? step.approver.name : step.role === 'HR' ? 'HR approver' : 'Reporting manager';
       const via = step.onBehalfOf ? ` for ${step.onBehalfOf}` : '';
+      const timeout = `${request.currentStep.timeoutHours} ${request.currentStep.timeoutHours === 1 ? 'hour' : 'hours'} to respond`;
       const sub = step.actedAt
         ? formatRelative(step.actedAt)
         : isCurrent
-          ? `${STATE_WORD[state]} · ${request.currentStep.timeoutHours} h timeout`
+          ? `${STATE_WORD[state]} · ${timeout}`
           : STATE_WORD[state];
       return {
         key: `step-${step.index}`,
@@ -109,26 +110,28 @@ export function ApprovalStepper({ request, className }: ApprovalStepperProps) {
           : request.status === 'REJECTED'
             ? 'Rejected'
             : request.status === 'SENT_BACK'
-              ? 'Waiting for you to resubmit'
-              : 'Balance deducted once',
+              ? 'Waiting for the requester'
+              : request.type === 'LEAVE'
+                ? 'Balance deducted once'
+                : 'No balance involved',
       current: false,
     },
   ];
 
   return (
     <div className={className}>
-      <ol className="grid gap-0 md:flex md:items-start md:justify-between">
+      <ol className="grid gap-0 md:grid-cols-[repeat(auto-fit,minmax(0,1fr))] md:items-start">
         {steps.map((step, position) => (
           <li
             key={step.key}
             aria-current={step.current ? 'step' : undefined}
-            className="relative flex gap-3 pb-4 md:w-[118px] md:flex-col md:items-center md:gap-1.5 md:pb-0 md:text-center"
+            className="relative flex gap-3 pb-4 md:flex-col md:items-center md:gap-1.5 md:pb-0 md:text-center"
           >
             {position < steps.length - 1 ? (
               <span
                 aria-hidden="true"
                 className={cn(
-                  'absolute top-8 left-[15px] h-full border-l-2 md:top-[15px] md:left-1/2 md:h-0 md:w-full md:border-t-2 md:border-l-0',
+                  'absolute top-8 left-[15px] h-full border-l-2 md:top-4 md:left-1/2 md:h-0 md:w-full md:border-t-2 md:border-l-0',
                   step.state === 'done'
                     ? 'border-approved/60 md:border-approved/60'
                     : step.state === 'rejected'
@@ -160,9 +163,9 @@ export function ApprovalStepper({ request, className }: ApprovalStepperProps) {
               </span>
             )}
 
-            <div className="min-w-0 md:order-2">
+            <div className="min-w-0 md:order-2 md:px-1">
               <p className="text-small font-semibold text-ink">{step.name}</p>
-              <p className="text-small text-faint">{step.sub}</p>
+              <p className="text-small leading-snug text-faint">{step.sub}</p>
             </div>
           </li>
         ))}

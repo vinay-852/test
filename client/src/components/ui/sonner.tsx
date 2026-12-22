@@ -15,7 +15,7 @@ export function Toaster() {
         classNames: {
           toast: 'rounded-lg border border-line bg-surface text-ink shadow-e3 text-body',
           description: 'text-muted',
-          actionButton: 'bg-primary-500 text-white',
+          actionButton: 'bg-primary-500 text-white dark:text-[#0f1013]',
         },
       }}
     />

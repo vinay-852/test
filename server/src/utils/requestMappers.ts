@@ -32,7 +32,7 @@ export function balanceImpactOf(request: Request): string {
     case 'WFH':
       return 'Does not use leave balance';
     case 'EXPENSE':
-      return request.status === 'APPROVED' ? 'Reimbursed after approval' : 'No balance impact';
+      return request.status === 'APPROVED' ? 'Reimbursed after approval' : 'No leave balance involved';
   }
 }
 
