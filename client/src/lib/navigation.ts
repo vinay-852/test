@@ -6,5 +6,6 @@ export const NAV_ITEMS: { to: string; label: string; roles: Role[] }[] = [
   { to: '/inbox', label: 'Inbox', roles: ['MANAGER', 'HR'] },
   { to: '/delegations', label: 'Delegations', roles: ['MANAGER', 'HR'] },
   { to: '/all-requests', label: 'All Requests', roles: ['HR', 'ADMIN'] },
+  { to: '/audit', label: 'Audit', roles: ['HR', 'ADMIN'] },
   { to: '/admin/workflows', label: 'Workflows', roles: ['ADMIN'] },
 ];

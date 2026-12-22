@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { Bell, CheckCircle2, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
+import { CheckCircle2, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { UserAvatar } from '@/components/ui/avatar';
 import { useAuth } from '@/features/auth/useAuth';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { NAV_ITEMS } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
@@ -79,9 +80,7 @@ export function NavBar() {
             {resolvedTheme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
           </Button>
 
-          <Button variant="ghost" size="icon" aria-label="Notifications">
-            <Bell aria-hidden="true" />
-          </Button>
+          <NotificationBell />
 
           <RoleBadge role={user.role} className="hidden sm:inline-flex" />
 
