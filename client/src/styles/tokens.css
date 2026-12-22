@@ -1,0 +1,156 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --color-primary-50: #eef0ff;
+  --color-primary-100: #dfe3ff;
+  --color-primary-200: #c6ccff;
+  --color-primary-300: #aeb7f9;
+  --color-primary-400: #8f9bf7;
+  --color-primary-500: #5b6ef5;
+  --color-primary-600: #4653d8;
+  --color-primary-700: #3a44b0;
+
+  --color-ink: #1f2433;
+  --color-ink-2: #3a4154;
+  --color-muted: #6b7280;
+  --color-faint: #8b90a0;
+  --color-line: #e6e8ef;
+  --color-line-2: #eef0f5;
+  --color-page: #eceef4;
+  --color-surface: #ffffff;
+  --color-surface-50: #fafbfe;
+  --color-surface-100: #f4f5f9;
+  --color-surface-200: #eef1f6;
+
+  --color-pending: #c98a12;
+  --color-pending-soft: #fdf1d8;
+  --color-approved: #2f9e6f;
+  --color-approved-soft: #e6f6ee;
+  --color-rejected: #c9483f;
+  --color-rejected-soft: #fdeaea;
+  --color-sent: #7a5af5;
+  --color-sent-soft: #f0ecff;
+  --color-withdrawn: #6b7280;
+  --color-withdrawn-soft: #eef1f6;
+  --color-cancelled: #1f8a9e;
+  --color-cancelled-soft: #e2f4f7;
+  --color-escalated: #a85a12;
+  --color-escalated-soft: #fdf1e4;
+
+  --color-role-employee: #3d49c9;
+  --color-role-employee-soft: #e9ecff;
+  --color-role-manager: #5a3fd6;
+  --color-role-manager-soft: #ece6ff;
+  --color-role-hr: #b8326b;
+  --color-role-hr-soft: #fde8ef;
+  --color-role-admin: #9a6410;
+  --color-role-admin-soft: #fdf0dd;
+  --color-leave: #2a62c9;
+  --color-leave-soft: #e6f1ff;
+  --color-wfh: #1f7a55;
+  --color-wfh-soft: #e6f6ee;
+  --color-expense: #9a6410;
+  --color-expense-soft: #fdf0dd;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+
+  --text-label: 0.65625rem;
+  --text-label--line-height: 0.875rem;
+  --text-small: 0.71875rem;
+  --text-small--line-height: 1.125rem;
+  --text-body: 0.8125rem;
+  --text-body--line-height: 1.375rem;
+  --text-title: 0.875rem;
+  --text-title--line-height: 1.5rem;
+  --text-h3: 1.0625rem;
+  --text-h3--line-height: 1.75rem;
+  --text-h2: 1.3125rem;
+  --text-h2--line-height: 2rem;
+  --text-h1: 1.75rem;
+  --text-h1--line-height: 2.375rem;
+  --text-display: 2.125rem;
+  --text-display--line-height: 3rem;
+
+  --shadow-e1: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-e2: 0 8px 24px rgb(16 24 40 / 0.08);
+  --shadow-e3: 0 16px 40px rgb(16 24 40 / 0.16);
+  --shadow-e4: 0 24px 60px rgb(16 24 40 / 0.25);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0, 1);
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --ease-emphasis: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --color-ink: #f2f3f8;
+    --color-ink-2: #d5d8e3;
+    --color-muted: #a2a8b8;
+    --color-faint: #8a90a0;
+    --color-line: #2f3547;
+    --color-line-2: #262b3a;
+    --color-page: #141821;
+    --color-surface: #1b1f2b;
+    --color-surface-50: #1b1f2b;
+    --color-surface-100: #20263a;
+    --color-surface-200: #262c3e;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-ink);
+    background: var(--color-page);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary-400);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.08s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.08s !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility label-caps {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
