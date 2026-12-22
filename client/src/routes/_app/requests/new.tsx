@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { zodValidator } from '@tanstack/zod-adapter';
-import { CircleUserRound, Plane, Receipt, Send, Users } from 'lucide-react';
+import { CircleUserRound, Plane, Receipt, Send } from 'lucide-react';
 import { useState } from 'react';
 import { z } from 'zod';
 import { REQUEST_TYPES, type CreateRequestInput, type RequestType } from '@approveit/shared';
 import { PageHeader } from '@/components/molecules/PageHeader';
 import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty-state';
+import { EmptyState } from '@/components/ui/async-state';
 import { Segmented } from '@/components/ui/segmented';
 import { meQueryOptions } from '@/features/auth/api';
 import { DateRangeForm } from '@/features/requests/DateRangeForm';
@@ -71,13 +71,10 @@ function NewRequestPage() {
     return (
       <>
         <PageHeader breadcrumb="My Requests / New request" title="New request" />
-        <div className="rounded-xl border border-line bg-surface">
-          <EmptyState
-            icon={<Users className="size-7" />}
-            title="No reporting manager yet"
-            description="Requests need a manager to route to. Ask an Admin to assign one — it usually takes a day."
-          />
-        </div>
+        <EmptyState
+          title="No reporting manager yet"
+          description="Requests need a manager to route to. Ask an Admin to assign one — it usually takes a day."
+        />
         <div className="mt-4 text-center">
           <Button variant="secondary" asChild>
             <Link to="/requests">Back to my requests</Link>

@@ -39,13 +39,17 @@ const isOversight = (role: Role) => role === 'HR' || role === 'ADMIN';
 
 const toObjectId = (value: string): Types.ObjectId => value as unknown as Types.ObjectId;
 
+/** Midnight UTC of the day `now` falls in — the unit delegations are stored in. */
+const dayStart = (now: Date): Date =>
+  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
 /** Delegations that are live right now for a given delegate. */
 async function activeDelegationsFor(userId: string, now = new Date()) {
+  const today = dayStart(now);
   return DelegationModel.find({
     toUserId: toObjectId(userId),
-    revokedAt: null,
-    startsAt: { $lte: now },
-    endsAt: { $gte: now },
+    from: { $lte: today },
+    to: { $gte: today },
   }).lean();
 }
 
@@ -58,13 +62,12 @@ async function resolveAuthority(
   if (!step?.approverId) return { canAct: false, onBehalfOfId: null };
   if (step.approverId.toString() === actor.id) return { canAct: true, onBehalfOfId: null };
 
-  const now = new Date();
+  const today = dayStart(new Date());
   const delegate = await DelegationModel.exists({
     fromUserId: step.approverId,
     toUserId: toObjectId(actor.id),
-    revokedAt: null,
-    startsAt: { $lte: now },
-    endsAt: { $gte: now },
+    from: { $lte: today },
+    to: { $gte: today },
   });
   return delegate ? { canAct: true, onBehalfOfId: step.approverId } : { canAct: false, onBehalfOfId: null };
 }

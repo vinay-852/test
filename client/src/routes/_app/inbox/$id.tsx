@@ -3,13 +3,14 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { format, parseISO } from 'date-fns';
 import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toastError, toastSuccess, toastWarning } from '@/hooks/useAsyncToast';
 import type { AuditEventDto, DecisionAction } from '@approveit/shared';
 import { PageHeader } from '@/components/molecules/PageHeader';
 import { StatusBadge, TypeBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Spinner } from '@/components/ui/spinner';
+import { ErrorState } from '@/components/ui/async-state';
+import { SkeletonList } from '@/components/ui/skeleton';
 import { ApproverActionBar, viewerOf } from '@/features/approvals/ApproverActionBar';
 import { AuditTimeline } from '@/features/approvals/AuditTimeline';
 import { ConflictDialog } from '@/features/approvals/ConflictDialog';
@@ -46,7 +47,7 @@ function ApproverDetailPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
-  const { data, isPending, isError, error } = useApproverView(id);
+  const { data, isPending, isError, error, refetch } = useApproverView(id);
   const decision = useDecision(id);
   const [dialog, setDialog] = useState<DecisionAction | null>(null);
   const [conflict, setConflict] = useState<ConflictInfo | null>(null);
@@ -57,18 +58,17 @@ function ApproverDetailPage() {
     retry: false,
   });
 
-  if (isPending) return <Spinner label="Loading the request" />;
+  if (isPending) return <SkeletonList rows={5} label="Loading the request" />;
   if (isError || !data) {
     return (
-      <Card className="py-10 text-center">
-        <p className="text-title font-semibold text-ink">Request not found</p>
-        <p className="mt-0.5 text-small text-faint">
-          {error instanceof Error ? error.message : 'It may have been removed, or the link is wrong.'}
-        </p>
-        <Button variant="secondary" size="sm" className="mt-3" asChild>
-          <Link to="/inbox">Back to the inbox</Link>
-        </Button>
-      </Card>
+      <>
+        <ErrorState error={error} onRetry={refetch} />
+        <div className="mt-3 text-center">
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/inbox">Back to the inbox</Link>
+          </Button>
+        </div>
+      </>
     );
   }
 
@@ -87,7 +87,7 @@ function ApproverDetailPage() {
       {
         onSuccess: (fresh) => {
           setDialog(null);
-          toast.success(
+          toastSuccess(
             fresh.status === 'APPROVED'
               ? 'Request approved'
               : fresh.status === 'REJECTED'
@@ -102,10 +102,10 @@ function ApproverDetailPage() {
           if (info) {
             setDialog(null);
             setConflict(info);
-            toast.warning('Conflict detected', { description: 'Request already actioned' });
+            toastWarning('This request was just updated', 'Someone else acted first. Nothing was changed.');
             return;
           }
-          toast.error(err instanceof Error ? err.message : 'Could not save the decision');
+          toastError(err, 'Could not save the decision. Nothing was changed.');
         },
       },
     );

@@ -15,6 +15,7 @@ import { AppError } from '../utils/apiResponse.js';
 import { buildApprovalPath, type PlannedStep } from '../utils/approvalPath.js';
 import { toAuditEventDto, toRequestDetailDto, toRequestDto, type PersonLookup } from '../utils/requestMappers.js';
 import { countWorkingDays } from '../utils/workingDays.js';
+import { workflowSourceFor } from './workflow.service.js';
 
 const OPEN_LEAVE_STATUSES = ['PENDING', 'APPROVED'] as const;
 
@@ -213,6 +214,7 @@ export const RequestService = {
       data.type,
       { managerId: requester.managerId.toString(), hrId: await requireHrApprover() },
       { workingDays: data.workingDays, amount: data.amount ?? undefined },
+      await workflowSourceFor(data.type),
     );
 
     if (data.type === 'LEAVE') {
@@ -438,6 +440,7 @@ export const RequestService = {
       data.type,
       { managerId: requester.managerId.toString(), hrId: await requireHrApprover() },
       { workingDays: data.workingDays, amount: data.amount ?? undefined },
+      await workflowSourceFor(data.type),
     );
 
     const now = new Date();

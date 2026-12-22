@@ -8,4 +8,6 @@ export const NAV_ITEMS: { to: string; label: string; roles: Role[] }[] = [
   { to: '/all-requests', label: 'All Requests', roles: ['HR', 'ADMIN'] },
   { to: '/audit', label: 'Audit', roles: ['HR', 'ADMIN'] },
   { to: '/admin/workflows', label: 'Workflows', roles: ['ADMIN'] },
+  { to: '/admin/users', label: 'Users', roles: ['ADMIN'] },
+  { to: '/admin/manager-requests', label: 'Manager Requests', roles: ['ADMIN'] },
 ];

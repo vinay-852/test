@@ -6,7 +6,8 @@ import { PageHeader } from '@/components/molecules/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
+import { ErrorState, EmptyState } from '@/components/ui/async-state';
+import { SkeletonList } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useInbox } from '@/features/approvals/hooks';
 import { InboxCards } from '@/features/approvals/InboxCards';
@@ -44,7 +45,7 @@ function InboxPage() {
     [tab, sort, type, search],
   );
 
-  const { data, isPending, isError } = useInbox(query);
+  const { data, isPending, isError, error, refetch } = useInbox(query);
   const items = data?.items ?? [];
   const counts = data?.counts;
 
@@ -153,17 +154,11 @@ function InboxPage() {
         {TABS.map((entry) => (
           <TabsContent key={entry.value} value={entry.value}>
             {isPending ? (
-              <Card>
-                <Spinner label="Loading your inbox" />
-              </Card>
+              <SkeletonList rows={5} label="Loading your inbox" />
             ) : isError ? (
-              <Card>
-                <p className="text-body text-rejected">
-                  Could not load your inbox. Check the connection and try again.
-                </p>
-              </Card>
+              <ErrorState error={error} onRetry={refetch} />
             ) : items.length === 0 ? (
-              <EmptyState tab={entry.value} onClear={() => {
+              <InboxEmptyState tab={entry.value} onClear={() => {
                 setType(undefined);
                 setSearch('');
               }} />
@@ -184,29 +179,20 @@ function InboxPage() {
   );
 }
 
-function EmptyState({ tab, onClear }: { tab: InboxTab; onClear: () => void }) {
+function InboxEmptyState({ tab, onClear }: { tab: InboxTab; onClear: () => void }) {
   const copy =
     tab === 'waiting'
-      ? { title: 'Nothing waiting on you', body: 'New requests will appear here.' }
+      ? { variant: 'nothing-waiting' as const, title: undefined, body: undefined }
       : tab === 'delegated'
-        ? { title: 'No delegated requests', body: 'Requests your colleagues delegate to you land here.' }
-        : { title: 'Nothing decided yet', body: 'Requests you have acted on will be listed here.' };
+        ? { variant: 'no-data' as const, title: 'No delegated requests', body: 'Requests your colleagues delegate to you land here.' }
+        : { variant: 'no-data' as const, title: 'Nothing decided yet', body: 'Requests you have acted on will be listed here.' };
 
   return (
-    <Card className="py-10 text-center">
-      <div
-        aria-hidden="true"
-        className="mx-auto grid size-16 place-items-center rounded-full bg-primary-50 text-h2 text-primary-500"
-      >
-        ✓
-      </div>
-      <p className="mt-3 text-title font-semibold text-ink">{copy.title}</p>
-      <p className="mt-0.5 text-small text-faint">{copy.body}</p>
-      {tab === 'waiting' ? (
-        <Button variant="secondary" size="sm" className="mt-3" onClick={onClear}>
-          Clear filters
-        </Button>
-      ) : null}
-    </Card>
+    <EmptyState
+      variant={copy.variant}
+      title={copy.title}
+      description={copy.body}
+      action={tab === 'waiting' ? { label: 'Clear filters', onClick: onClear } : undefined}
+    />
   );
 }

@@ -4,4 +4,7 @@ export * from './schemas/common.js';
 export * from './schemas/auth.js';
 export * from './schemas/api.js';
 export * from './schemas/approval.js';
+export * from './schemas/delegation.js';
 export * from './schemas/request.js';
+export * from './schemas/workflow.js';
+export * from './schemas/admin.js';

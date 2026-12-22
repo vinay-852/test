@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery, type QueryClient } from '@tanstack/react-query';
 import type { CreateRequestInput, RequestListQuery } from '@approveit/shared';
-import { toast } from 'sonner';
-import { ApiClientError } from '@/lib/api';
+import { toastError, toastSuccess } from '@/hooks/useAsyncToast';
 import {
   leaveBalanceQueryOptions,
   requestDetailQueryOptions,
@@ -20,9 +19,6 @@ function invalidate(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: requestKeys.all });
 }
 
-const messageFor = (error: unknown, fallback: string) =>
-  error instanceof ApiClientError ? error.message : fallback;
-
 export function useCreateRequest() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -30,9 +26,9 @@ export function useCreateRequest() {
     onSuccess: (request) => {
       queryClient.setQueryData(requestKeys.detail(request.id), request);
       invalidate(queryClient);
-      toast.success('Request submitted', { description: `It is now with step 1 of ${request.currentStep.total}.` });
+      toastSuccess('Request submitted', `It is now with step 1 of ${request.currentStep.total}.`);
     },
-    onError: (error) => toast.error(messageFor(error, 'Could not submit the request. Nothing was changed.')),
+    onError: (error) => toastError(error, 'Could not submit the request. Nothing was changed.'),
   });
 }
 
@@ -43,9 +39,9 @@ export function useWithdrawRequest(id: string) {
     onSuccess: (request) => {
       queryClient.setQueryData(requestKeys.detail(id), request);
       invalidate(queryClient);
-      toast.success('Request withdrawn');
+      toastSuccess('Request withdrawn', 'Your approvers will no longer see it.');
     },
-    onError: (error) => toast.error(messageFor(error, 'Could not withdraw the request.')),
+    onError: (error) => toastError(error, 'Could not withdraw the request.'),
   });
 }
 
@@ -56,9 +52,9 @@ export function useCancelRequest(id: string) {
     onSuccess: (request) => {
       queryClient.setQueryData(requestKeys.detail(id), request);
       invalidate(queryClient);
-      toast.success('Leave cancelled', { description: 'The days are back in your balance.' });
+      toastSuccess('Leave cancelled', 'The days are back in your balance.');
     },
-    onError: (error) => toast.error(messageFor(error, 'Could not cancel the leave.')),
+    onError: (error) => toastError(error, 'Could not cancel the leave.'),
   });
 }
 
@@ -69,8 +65,8 @@ export function useResubmitRequest(id: string) {
     onSuccess: (request) => {
       queryClient.setQueryData(requestKeys.detail(id), request);
       invalidate(queryClient);
-      toast.success('Request resubmitted', { description: 'Approval restarts at step 1.' });
+      toastSuccess('Request resubmitted', 'Approval restarts at step 1.');
     },
-    onError: (error) => toast.error(messageFor(error, 'Could not resubmit the request.')),
+    onError: (error) => toastError(error, 'Could not resubmit the request.'),
   });
 }

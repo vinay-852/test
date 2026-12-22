@@ -6,7 +6,8 @@ import type { AuditEventDto } from '@approveit/shared';
 import { UserAvatar } from '@/components/ui/avatar';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
+import { EmptyState, ErrorState } from '@/components/ui/async-state';
+import { SkeletonList } from '@/components/ui/skeleton';
 import { apiFetch } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { AuditTimeline } from './AuditTimeline';
@@ -104,11 +105,13 @@ export function AuditExplorer() {
 
         <Card className="p-0">
           {list.isPending ? (
-            <Spinner label="Loading the audit log" />
+            <div className="p-5">
+              <SkeletonList rows={6} label="Loading the audit log" />
+            </div>
           ) : list.isError ? (
-            <p className="p-5 text-body text-rejected">Could not load the audit log.</p>
+            <ErrorState error={list.error} onRetry={() => void list.refetch()} className="border-0" />
           ) : (list.data?.items.length ?? 0) === 0 ? (
-            <p className="p-8 text-center text-body text-faint">No events match that search.</p>
+            <EmptyState variant="no-results" description="No events match that search." className="border-0" />
           ) : (
             <table className="w-full border-collapse text-body">
               <caption className="sr-only">Every action, in time order</caption>
@@ -192,7 +195,9 @@ export function AuditExplorer() {
         {!selectedId ? (
           <p className="text-small text-faint">Select a row to see that request’s full history.</p>
         ) : timeline.isPending ? (
-          <Spinner label="Loading history" />
+          <SkeletonList rows={3} label="Loading history" />
+        ) : timeline.isError ? (
+          <ErrorState error={timeline.error} onRetry={() => void timeline.refetch()} className="border-0" />
         ) : (
           <AuditTimeline events={timeline.data?.items ?? []} />
         )}

@@ -1,7 +1,7 @@
 import { zodValidator } from '@tanstack/zod-adapter';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import type { ColumnDef } from '@tanstack/react-table';
-import { ArrowRight, FileSearch, Inbox, Plus, RotateCcw, Search, SearchX, X } from 'lucide-react';
+import { ArrowRight, Plus, RotateCcw, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { z } from 'zod';
 import {
@@ -17,11 +17,10 @@ import { Badge, StatusBadge, TypeBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CardList, DataTable } from '@/components/ui/data-table';
-import { EmptyState } from '@/components/ui/empty-state';
+import { EmptyState, ErrorState } from '@/components/ui/async-state';
 import { Input } from '@/components/ui/input';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { useRequestList } from '@/features/requests/hooks';
-import { ApiClientError } from '@/lib/api';
 import { dayWord, formatDayRange, formatMoney, formatRelative } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -191,35 +190,20 @@ function MyRequestsPage() {
   const pageCount = Math.max(1, Math.ceil(total / search.pageSize));
   const filtered = Boolean(search.status ?? search.type ?? search.search);
 
-  const emptyState = filtered ? (
+  const emptyState = (
     <EmptyState
-      icon={<SearchX className="size-7" />}
-      title="No matches"
-      description="Try removing a filter or searching for something else."
-      action={{ label: 'Clear filters', onClick: clearFilters }}
-    />
-  ) : (
-    <EmptyState
-      icon={<Inbox className="size-7" />}
-      title="No requests yet"
-      description="Raise a leave, WFH or expense request to get started."
-      action={{ label: '+ New request', onClick: () => void navigate({ to: '/requests/new' }) }}
+      variant={filtered ? 'no-results' : 'no-data'}
+      title={filtered ? undefined : 'No requests yet'}
+      description={filtered ? undefined : 'Raise a leave, WFH or expense request to get started.'}
+      action={
+        filtered
+          ? { label: 'Clear filters', onClick: clearFilters }
+          : { label: '+ New request', onClick: () => void navigate({ to: '/requests/new' }) }
+      }
     />
   );
 
-  const errorState = (
-    <EmptyState
-      icon={<FileSearch className="size-7" />}
-      tone="danger"
-      title="Could not load requests"
-      description={
-        list.error instanceof ApiClientError
-          ? `The server said: ${list.error.message}. Nothing was changed.`
-          : 'Check your connection and try again.'
-      }
-      action={{ label: '⟳ Try again', onClick: () => void list.refetch() }}
-    />
-  );
+  const errorState = <ErrorState error={list.error} onRetry={() => void list.refetch()} />;
 
   return (
     <>

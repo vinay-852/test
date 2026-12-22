@@ -236,11 +236,13 @@ describe('POST /api/v1/requests/:id/decision', () => {
     const employee = await makeUser('Alex Smith', 'EMPLOYEE', manager.id);
     const request = await seedRequest(employee.id, [manager]);
 
+    const today = new Date();
+    const day = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
     await DelegationModel.create({
       fromUserId: manager.id,
       toUserId: delegate.id,
-      startsAt: new Date(Date.now() - 3_600_000),
-      endsAt: new Date(Date.now() + 3_600_000),
+      from: new Date(day.getTime() - 86_400_000),
+      to: new Date(day.getTime() + 86_400_000),
     });
 
     const delegatedTab = await api()
