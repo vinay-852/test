@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
-import { FullPageSpinner } from '@/components/ui/spinner';
+import { SkeletonList } from '@/components/ui/skeleton';
 import { AppShell } from '@/components/templates/AppShell';
 import { meQueryOptions } from '@/features/auth/api';
 import { tokenStore } from '@/lib/tokenStore';
@@ -18,7 +18,11 @@ export const Route = createFileRoute('/_app')({
     useAuthStore.getState().setUser(user);
     return { user };
   },
-  pendingComponent: () => <FullPageSpinner label="Restoring your session" />,
+  pendingComponent: () => (
+    <main className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8" aria-busy="true">
+      <SkeletonList rows={6} label="Loading this page" />
+    </main>
+  ),
   component: () => (
     <AppShell>
       <Outlet />

@@ -4,6 +4,7 @@ import type { ReportingNodeDto } from '@approveit/shared';
 import { RoleBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { EmptyState, ErrorState } from '@/components/ui/async-state';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useReportingTree } from './hooks';
@@ -67,9 +68,9 @@ export function ReportingTreePicker({ userId, value, onSelect, onCancel, classNa
         {tree.isPending ? (
           <SkeletonList rows={4} label="Loading the hierarchy" />
         ) : tree.isError ? (
-          <p className="p-4 text-small text-rejected">Could not load the hierarchy.</p>
+          <ErrorState error={tree.error} onRetry={() => void tree.refetch()} className="border-0" />
         ) : items.length === 0 ? (
-          <p className="p-4 text-small text-faint">Nobody matches that search.</p>
+          <EmptyState variant="no-results" description="Nobody matches that search." className="border-0" />
         ) : (
           <ul aria-label="Reporting hierarchy" className="divide-y divide-line-2">
             <li>

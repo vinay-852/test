@@ -10,7 +10,9 @@ import {
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ErrorState } from '@/components/ui/async-state';
 import { Button } from '@/components/ui/button';
+import { SkeletonList } from '@/components/ui/skeleton';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,6 +37,11 @@ export interface DataTableProps<T> {
   onRowClick?: (row: T) => void;
   empty?: ReactNode;
   className?: string;
+  /** Loading and error states keep the table's frame so nothing jumps. */
+  isPending?: boolean;
+  isError?: boolean;
+  error?: unknown;
+  onRetry?: () => void;
 }
 
 /**
@@ -52,6 +59,10 @@ export function DataTable<T>({
   getRowId,
   onRowClick,
   empty,
+  isPending = false,
+  isError = false,
+  error,
+  onRetry,
   className,
 }: DataTableProps<T>) {
   const table = useReactTable<T>({
@@ -108,7 +119,13 @@ export function DataTable<T>({
         </div>
       ) : null}
 
-      {data.length === 0 ? (
+      {isPending ? (
+        <div className="p-2">
+          <SkeletonList rows={5} label={`Loading ${label.toLowerCase()}`} />
+        </div>
+      ) : isError ? (
+        <ErrorState error={error} onRetry={onRetry} className="border-0" />
+      ) : data.length === 0 ? (
         empty
       ) : (
         <Table aria-label={label}>

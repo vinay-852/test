@@ -5,7 +5,8 @@ import { useState } from 'react';
 import type { NotificationDto, NotificationType } from '@approveit/shared';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Spinner } from '@/components/ui/spinner';
+import { EmptyState, ErrorState } from '@/components/ui/async-state';
+import { SkeletonList } from '@/components/ui/skeleton';
 import { useMarkAllRead, useMarkRead, useNotifications } from '@/features/notifications/hooks';
 import { cn } from '@/lib/utils';
 
@@ -83,7 +84,7 @@ function NotificationRow({ item, onRead }: { item: NotificationDto; onRead: () =
 
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
-  const { data, isPending } = useNotifications();
+  const { data, isPending, isError, error, refetch } = useNotifications();
   const markRead = useMarkRead();
   const markAllRead = useMarkAllRead();
 
@@ -131,9 +132,13 @@ export function NotificationBell() {
         </div>
 
         {isPending ? (
-          <Spinner label="Loading notifications" />
+          <div className="p-3">
+            <SkeletonList rows={3} label="Loading notifications" />
+          </div>
+        ) : isError ? (
+          <ErrorState error={error} onRetry={() => void refetch()} className="border-0" />
         ) : items.length === 0 ? (
-          <p className="py-8 text-center text-body text-faint">You are all caught up</p>
+          <EmptyState variant="all-caught-up" className="border-0" />
         ) : (
           <div className="max-h-80 overflow-y-auto">
             {groups.map((group) => (
