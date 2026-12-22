@@ -6,7 +6,7 @@ import { objectId } from './common.js';
 export const DELEGATION_STATUSES = ['ACTIVE', 'SCHEDULED', 'ENDED'] as const;
 export type DelegationStatus = (typeof DELEGATION_STATUSES)[number];
 
-const isoDate = z.iso.date();
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a YYYY-MM-DD date');
 
 export const delegationPerson = z.object({
   id: objectId,
@@ -23,7 +23,7 @@ export const delegationDto = z.object({
   status: z.enum(DELEGATION_STATUSES),
   /** Requests the delegate decided while the window was live. */
   usedCount: z.number().int().nonnegative(),
-  createdAt: z.iso.datetime(),
+  createdAt: z.string().datetime(),
 });
 
 export const delegationListResponse = z.object({

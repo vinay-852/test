@@ -3,7 +3,7 @@ import type { HealthStatus } from '@approveit/shared';
 
 export const HealthService = {
   getHealthStatus(): HealthStatus {
-    const dbUp = mongoose.connection.readyState === 1;
+    const dbUp = mongoose.ConnectionStates.connected === mongoose.connection.readyState;
     return {
       status: dbUp ? 'UP' : 'DOWN',
       database: dbUp ? 'UP' : 'DOWN',

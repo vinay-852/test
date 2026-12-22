@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import type { CreateDelegationInput } from '@approveit/shared';
 import { DelegationService } from '../services/delegation.service.js';
 import { AppError, ok } from '../utils/apiResponse.js';
+import { validated } from '../middleware/validate.js';
 
 const actorOf = (req: Request): { id: string; role: NonNullable<Request['user']>['role'] } => {
   if (!req.user) throw AppError.unauthorized();
@@ -20,13 +21,13 @@ export const DelegationController = {
   async create(req: Request, res: Response) {
     const delegation = await DelegationService.create(
       actorOf(req),
-      req.body as CreateDelegationInput,
+      validated<CreateDelegationInput>(req, 'body'),
     );
     res.status(201).json(ok(delegation));
   },
 
   async remove(req: Request, res: Response) {
-    const { id } = req.params as { id: string };
+    const { id } = validated<{ id: string }>(req, 'params');
     res.json(ok(await DelegationService.remove(actorOf(req), id)));
   },
 };

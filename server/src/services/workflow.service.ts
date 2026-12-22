@@ -132,7 +132,18 @@ async function getOrDefault(type: RequestType): Promise<WorkflowDto> {
 export async function workflowSourceFor(type: RequestType) {
   const doc = await findWorkflow(type);
   if (!doc || !doc.active || doc.steps.length === 0) return null;
-  return { steps: doc.steps.map((step) => ({ ...step })) };
+  // Plain objects: the planner only needs these four fields, and spreading a
+  // Mongoose subdocument would carry `_id` and internal state into it.
+  return {
+    steps: doc.steps.map((step) => ({
+      index: step.index,
+      role: step.role,
+      timeoutHours: step.timeoutHours,
+      condition: step.condition
+        ? { field: step.condition.field, operator: step.condition.operator, value: step.condition.value }
+        : null,
+    })),
+  };
 }
 
 export const WorkflowService = {

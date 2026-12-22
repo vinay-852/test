@@ -23,7 +23,7 @@ export const userDto = z.object({
   role: z.enum(ROLES),
   managerId: objectId.nullable(),
   isActive: z.boolean(),
-  createdAt: z.iso.datetime(),
+  createdAt: z.string().datetime(),
 });
 
 export const loginResponse = z.object({

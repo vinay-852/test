@@ -12,6 +12,7 @@ import { ManagerRequestService } from '../services/managerRequest.service.js';
 import { UserAdminService } from '../services/userAdmin.service.js';
 import { WorkflowService } from '../services/workflow.service.js';
 import { AppError, ok } from '../utils/apiResponse.js';
+import { validated } from '../middleware/validate.js';
 
 const actorId = (req: Request): string => {
   if (!req.user) throw AppError.unauthorized();
@@ -35,34 +36,34 @@ export const AdminController = {
   },
 
   async saveWorkflow(req: Request, res: Response) {
-    res.json(ok(await WorkflowService.save(typeParam(req), req.body as SaveWorkflowInput, actorId(req))));
+    res.json(ok(await WorkflowService.save(typeParam(req), validated<SaveWorkflowInput>(req, 'body'), actorId(req))));
   },
 
   async previewWorkflow(req: Request, res: Response) {
-    res.json(ok(await WorkflowService.preview(req.body as PathPreviewInput)));
+    res.json(ok(await WorkflowService.preview(validated<PathPreviewInput>(req, 'body'))));
   },
 
   async listUsers(req: Request, res: Response) {
-    res.json(ok(await UserAdminService.list(req.query as unknown as UserListQuery)));
+    res.json(ok(await UserAdminService.list(validated<UserListQuery>(req, 'query'))));
   },
 
   async updateUser(req: Request, res: Response) {
-    const { id } = req.params as { id: string };
-    res.json(ok(await UserAdminService.update(id, req.body as UpdateUserInput)));
+    const { id } = validated<{ id: string }>(req, 'params');
+    res.json(ok(await UserAdminService.update(id, validated<UpdateUserInput>(req, 'body'))));
   },
 
   async reportingTree(req: Request, res: Response) {
-    const { userId } = req.query as { userId?: string };
+    const { userId } = validated<{ userId?: string }>(req, 'query');
     res.json(ok(await UserAdminService.tree(userId)));
   },
 
   async listManagerRequests(req: Request, res: Response) {
-    res.json(ok(await ManagerRequestService.list(req.query as unknown as ManagerRequestQuery)));
+    res.json(ok(await ManagerRequestService.list(validated<ManagerRequestQuery>(req, 'query'))));
   },
 
   async decideManagerRequest(req: Request, res: Response) {
-    const { id } = req.params as { id: string };
-    res.json(ok(await ManagerRequestService.decide(actorId(req), id, req.body as DecideManagerRequestInput)));
+    const { id } = validated<{ id: string }>(req, 'params');
+    res.json(ok(await ManagerRequestService.decide(actorId(req), id, validated<DecideManagerRequestInput>(req, 'body'))));
   },
 
   // ── The employee side of a manager request ────────────────────────────────
@@ -73,7 +74,7 @@ export const AdminController = {
   async createManagerRequest(req: Request, res: Response) {
     const created = await ManagerRequestService.create(
       actorId(req),
-      req.body as CreateManagerRequestInput,
+      validated<CreateManagerRequestInput>(req, 'body'),
     );
     res.status(201).json(ok(created));
   },

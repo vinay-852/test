@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import type { CreateRequestInput, RequestListQuery } from '@approveit/shared';
 import { RequestService } from '../services/request.service.js';
 import { AppError, ok } from '../utils/apiResponse.js';
+import { validated } from '../middleware/validate.js';
 
 const userId = (req: Request): string => {
   if (!req.user) throw AppError.unauthorized();
@@ -16,12 +17,12 @@ const idParam = (req: Request): string => {
 
 export const RequestController = {
   async create(req: Request, res: Response) {
-    const request = await RequestService.create(userId(req), req.body as CreateRequestInput);
+    const request = await RequestService.create(userId(req), validated<CreateRequestInput>(req, 'body'));
     res.status(201).json(ok(request));
   },
 
   async listMine(req: Request, res: Response) {
-    res.json(ok(await RequestService.listMine(userId(req), req.query as unknown as RequestListQuery)));
+    res.json(ok(await RequestService.listMine(userId(req), validated<RequestListQuery>(req, 'query'))));
   },
 
   async detail(req: Request, res: Response) {
@@ -37,7 +38,7 @@ export const RequestController = {
   },
 
   async resubmit(req: Request, res: Response) {
-    res.json(ok(await RequestService.resubmit(idParam(req), userId(req), req.body as CreateRequestInput)));
+    res.json(ok(await RequestService.resubmit(idParam(req), userId(req), validated<CreateRequestInput>(req, 'body'))));
   },
 
   async balance(req: Request, res: Response) {

@@ -34,7 +34,7 @@ import { dayWord, formatDayRange, formatDateTime, formatMoney, formatRelative, h
 const detailSearch = z.object({ edit: z.coerce.boolean().catch(false).default(false) });
 
 export const Route = createFileRoute('/_app/requests/$id')({
-  params: z.object({ id: objectId }).parse,
+  params: { parse: (params) => z.object({ id: objectId }).parse(params) },
   validateSearch: detailSearch,
   head: () => ({ meta: [{ title: 'Request · Approvelt' }] }),
   component: RequestDetailPage,

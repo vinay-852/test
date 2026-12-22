@@ -35,7 +35,9 @@ export const adminKeys = {
 const toSearch = (query: Record<string, unknown>) => {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined && value !== null && value !== '') params.set(key, String(value));
+    if (value !== undefined && value !== null && value !== '') {
+      params.set(key, typeof value === 'object' ? JSON.stringify(value) : String(value as string | number | boolean));
+    }
   }
   const search = params.toString();
   return search ? `?${search}` : '';

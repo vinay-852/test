@@ -158,10 +158,14 @@ describe('WorkflowBuilder', () => {
     expect(messages.length).toBeGreaterThan(0);
     expect(messages.some((node) => /Every step needs an approver/i.test(node.textContent ?? ''))).toBe(true);
 
+    // The button stays enabled on purpose so submitting explains the error
+    // itself (design doc, page 13); the request must still never go out.
     const [saveButton] = screen.getAllByRole('button', { name: /save workflow/i });
-    expect(saveButton).toBeDisabled();
+    expect(saveButton).toBeEnabled();
     await userEvent.click(saveButton!);
 
+    const [afterSave] = await screen.findAllByText(/Every step needs an approver/i);
+    expect(afterSave).toBeInTheDocument();
     expect(saveCalls(fetchSpy)).toHaveLength(0);
   });
 

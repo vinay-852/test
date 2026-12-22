@@ -7,7 +7,7 @@ import type {
   UserListResponse,
 } from '@approveit/shared';
 import { APPROVER_ROLES } from '@approveit/shared';
-import type { Types } from 'mongoose';
+import { Types } from 'mongoose';
 import { LeaveBalanceModel } from '../models/leaveBalance.model.js';
 import { UserModel } from '../models/user.model.js';
 import { AppError } from '../utils/apiResponse.js';
@@ -162,7 +162,7 @@ export const UserAdminService = {
     }
 
     user.role = input.role;
-    user.managerId = managerId ? (managerId as unknown as Types.ObjectId) : null;
+    user.managerId = managerId ? new Types.ObjectId(managerId) : null;
     await user.save();
 
     const year = currentYear();

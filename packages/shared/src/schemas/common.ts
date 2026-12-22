@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
-export const email = z.email().trim().toLowerCase().max(254);
+export const email = z.string().trim().toLowerCase().email('Enter a valid email address').max(254);
 export const password = z
   .string()
   .min(8, 'Use at least 8 characters, with a number and a symbol')

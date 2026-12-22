@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { PencilLine, Workflow } from 'lucide-react';
+import { PencilLine } from 'lucide-react';
 import type { WorkflowDto } from '@approveit/shared';
 import { PageHeader } from '@/components/molecules/PageHeader';
 import { Badge, TypeBadge } from '@/components/ui/badge';
@@ -8,7 +8,6 @@ import { Card } from '@/components/ui/card';
 import { EmptyState, ErrorState } from '@/components/ui/async-state';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { useWorkflows } from '@/features/admin/hooks';
-import { ApiClientError } from '@/lib/api';
 
 export const Route = createFileRoute('/_app/admin/workflows/')({
   head: () => ({ meta: [{ title: 'Workflows · Approvelt' }] }),

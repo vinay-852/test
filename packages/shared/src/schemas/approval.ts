@@ -52,7 +52,7 @@ export const conflictDetails = z.object({
   currentStepIndex: z.number().int().nonnegative(),
   status: z.enum(REQUEST_STATUSES),
   actedBy: z.string().nullable(),
-  actedAt: z.iso.datetime().nullable(),
+  actedAt: z.string().datetime().nullable(),
 });
 
 export const requesterContext = z.object({
@@ -76,7 +76,7 @@ export const inboxItem = requestDto.extend({
   stepIndex: z.number().int().nonnegative(),
   /** Set when the caller acts through a delegation. */
   onBehalfOf: z.object({ id: objectId, name: z.string() }).nullable(),
-  dueAt: z.iso.datetime().nullable(),
+  dueAt: z.string().datetime().nullable(),
   timeoutHours: z.number().int().positive(),
   /** Optimistic-concurrency counter; echo it back with the decision. */
   version: z.number().int().nonnegative(),
@@ -93,7 +93,7 @@ export const inboxResponse = z.object({
 export const approverViewResponse = z.object({
   request: requestDto,
   context: requesterContext,
-  dueAt: z.iso.datetime().nullable(),
+  dueAt: z.string().datetime().nullable(),
   timeoutHours: z.number().int().positive(),
   onBehalfOf: z.object({ id: objectId, name: z.string() }).nullable(),
   /** Optimistic-concurrency counter; echo it back with the decision. */
@@ -119,7 +119,7 @@ export const notificationDto = z.object({
   body: z.string(),
   requestId: objectId.nullable(),
   read: z.boolean(),
-  createdAt: z.iso.datetime(),
+  createdAt: z.string().datetime(),
 });
 
 export const notificationListResponse = z.object({

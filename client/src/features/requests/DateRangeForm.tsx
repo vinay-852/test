@@ -67,7 +67,7 @@ export function DateRangeForm({
 
   const schema = isLeave ? leaveSchema : wfhSchema;
   const form = useForm<LeaveForm | WfhForm>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema as z.ZodType<LeaveForm | WfhForm>),
     defaultValues: isLeave
       ? {
           type: 'LEAVE',
@@ -94,7 +94,9 @@ export function DateRangeForm({
   const to = useWatch({ control, name: 'to' }) as string | undefined;
   const reason = (useWatch({ control, name: 'reason' }) ?? '') as string;
   const workingDays = countWorkingDays(from ?? '', to ?? '');
-  const categoryError = isLeave ? form.formState.errors.category?.message : undefined;
+  const categoryError = isLeave
+    ? (form.formState.errors as Record<string, { message?: string } | undefined>).category?.message
+    : undefined;
 
   const overlapping = useMemo(
     () => overlaps.filter((range) => from && to && from <= range.to && to >= range.from),
@@ -154,19 +156,19 @@ export function DateRangeForm({
 
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="from" label="From" required error={errors.from?.message}>
+            <Input
+              id="from"
+              type="date"
+              min={todayIso()}
+              aria-invalid={Boolean(errors.from)}
+              aria-describedby={describedBy('from', errors.from?.message, 'The first day of the range')}
+              {...register('from')}
+            />
             <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
               <PopoverTrigger asChild>
-                <Button
-                  id="from"
-                  type="button"
-                  variant="secondary"
-                  size="lg"
-                  className="w-full justify-start font-normal"
-                  aria-invalid={Boolean(errors.from)}
-                  aria-describedby={describedBy('from', errors.from?.message)}
-                >
+                <Button type="button" variant="secondary" size="sm" className="mt-1 w-fit">
                   <CalendarDays aria-hidden="true" />
-                  {rangeLabel}
+                  {from && to ? rangeLabel : 'Pick a range on the calendar'}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-2" aria-label="Choose the date range">

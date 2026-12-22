@@ -8,6 +8,8 @@ declare global {
   namespace Express {
     interface Request {
       user?: { id: string; role: Role };
+      /** Parsed input from `validate`, stored beside Express 5's read-only getters. */
+      validated?: Partial<Record<'body' | 'query' | 'params', unknown>>;
     }
   }
 }

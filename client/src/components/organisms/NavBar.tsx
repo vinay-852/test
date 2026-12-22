@@ -1,7 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import { CheckCircle2, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { RoleBadge } from '@/components/ui/badge';
 import {
@@ -21,10 +21,12 @@ import { cn } from '@/lib/utils';
 export function NavBar() {
   const { user, logout } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
-  const [open, setOpen] = useState(false);
+  // The drawer remembers the path it was opened on, so navigating closes it
+  // without an effect: a new pathname means the menu is no longer current.
+  const [menuPath, setMenuPath] = useState<string | null>(null);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-
-  useEffect(() => setOpen(false), [pathname]);
+  const open = menuPath === pathname;
+  const setOpen = (next: boolean) => setMenuPath(next ? pathname : null);
 
   if (!user) return null;
   const items = NAV_ITEMS.filter((item) => item.roles.includes(user.role));
@@ -39,7 +41,7 @@ export function NavBar() {
           aria-expanded={open}
           aria-controls="primary-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpen(!open)}
         >
           {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </Button>

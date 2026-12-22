@@ -26,7 +26,7 @@ export const apiSuccess = <T extends z.ZodTypeAny>(data: T) =>
 export const healthStatus = z.object({
   status: z.enum(['UP', 'DOWN']),
   database: z.enum(['UP', 'DOWN']),
-  timestamp: z.iso.datetime(),
+  timestamp: z.string().datetime(),
 });
 
 export type ApiError = z.infer<typeof apiError>;

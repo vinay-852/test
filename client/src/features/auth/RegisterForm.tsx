@@ -90,6 +90,7 @@ export function RegisterForm() {
             id="name"
             autoComplete="name"
             autoFocus
+            required
             aria-invalid={Boolean(errors.name)}
             aria-describedby={describedBy('name', errors.name?.message)}
             {...register('name')}
@@ -101,6 +102,7 @@ export function RegisterForm() {
             id="email"
             type="email"
             autoComplete="email"
+            required
             aria-invalid={Boolean(errors.email)}
             aria-describedby={describedBy('email', errors.email?.message)}
             {...register('email')}
@@ -112,6 +114,7 @@ export function RegisterForm() {
             id="password"
             type="password"
             autoComplete="new-password"
+            required
             aria-invalid={Boolean(errors.password)}
             aria-describedby="password-strength"
             {...register('password')}
@@ -126,6 +129,7 @@ export function RegisterForm() {
             id="confirmPassword"
             type="password"
             autoComplete="new-password"
+            required
             aria-invalid={Boolean(errors.confirmPassword)}
             aria-describedby={describedBy('confirmPassword', errors.confirmPassword?.message)}
             {...register('confirmPassword')}

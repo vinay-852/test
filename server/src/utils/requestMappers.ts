@@ -1,6 +1,6 @@
 import type { AuditEventDto, RequestApprover, RequestDetailDto, RequestDto } from '@approveit/shared';
-import type { AuditEvent } from '../models/auditEvent.model.js';
-import type { Request, RequestStep } from '../models/request.model.js';
+import type { AuditEventDocument } from '../models/auditEvent.model.js';
+import type { Request, RequestDocument, RequestStep } from '../models/request.model.js';
 import { todayIso } from './workingDays.js';
 
 export interface PersonLookup {
@@ -38,7 +38,7 @@ export function balanceImpactOf(request: Request): string {
 
 /** Request DTO for the requester's own list and detail views. */
 export function toRequestDto(
-  request: Request,
+  request: RequestDocument,
   people: Map<string, PersonLookup>,
   requester: PersonLookup,
 ): RequestDto {
@@ -78,6 +78,8 @@ export function toRequestDto(
       actedAt: step.actedAt ? step.actedAt.toISOString() : null,
       comment: step.comment,
       onBehalfOf: step.onBehalfOfId ? (people.get(step.onBehalfOfId.toString())?.name ?? null) : null,
+      timeoutHours: step.timeoutHours,
+      dueAt: step.dueAt?.toISOString() ?? null,
     })),
     balanceImpact: balanceImpactOf(request),
     raisedAt: request.createdAt.toISOString(),
@@ -89,7 +91,10 @@ export function toRequestDto(
   };
 }
 
-export function toAuditEventDto(event: AuditEvent, people: Map<string, PersonLookup>): AuditEventDto {
+export function toAuditEventDto(
+  event: AuditEventDocument,
+  people: Map<string, PersonLookup>,
+): AuditEventDto {
   const actor = event.actorId ? people.get(event.actorId.toString()) : undefined;
   return {
     id: event._id.toString(),
@@ -107,7 +112,7 @@ export function toRequestDetailDto(request: RequestDto, history: AuditEventDto[]
 }
 
 /** A request document with its requester and every step approver populated. */
-export interface PopulatedRequest extends Omit<Request, 'requesterId' | 'steps'> {
+export interface PopulatedRequest extends Omit<RequestDocument, 'requesterId' | 'steps'> {
   requesterId: { _id: { toString(): string }; name: string };
   steps: {
     index: number;
@@ -163,6 +168,8 @@ export function toPopulatedRequestDto(doc: PopulatedRequest): RequestDto {
       actedAt: step.actedAt?.toISOString() ?? null,
       comment: step.comment ?? null,
       onBehalfOf: step.onBehalfOfId?.name ?? null,
+      timeoutHours: step.timeoutHours,
+      dueAt: step.dueAt?.toISOString() ?? null,
     })),
     balanceImpact: balanceImpactOf(doc as unknown as Request),
     raisedAt: doc.createdAt.toISOString(),

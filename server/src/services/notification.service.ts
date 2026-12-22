@@ -1,7 +1,7 @@
 import type { Paginated, NotificationDto, NotificationType, PaginationQuery } from '@approveit/shared';
-import type { Types } from 'mongoose';
 import { NotificationModel, type NotificationDocument } from '../models/notification.model.js';
 import { buildPagination } from '../utils/pagination.js';
+import { Types } from 'mongoose';
 
 interface NotifyInput {
   userId: string | Types.ObjectId;
@@ -58,12 +58,12 @@ export const NotificationService = {
   },
 
   async markRead(userId: string, id: string): Promise<{ unreadCount: number }> {
-    await NotificationModel.updateOne({ _id: id, userId }, { read: true });
-    return { unreadCount: await NotificationModel.countDocuments({ userId, read: false }) };
+    await NotificationModel.updateOne({ _id: new Types.ObjectId(id), userId: new Types.ObjectId(userId) }, { read: true });
+    return { unreadCount: await NotificationModel.countDocuments({ userId: new Types.ObjectId(userId), read: false }) };
   },
 
   async markAllRead(userId: string): Promise<{ unreadCount: number }> {
-    await NotificationModel.updateMany({ userId, read: false }, { read: true });
+    await NotificationModel.updateMany({ userId: new Types.ObjectId(userId), read: false }, { read: true });
     return { unreadCount: 0 };
   },
 };

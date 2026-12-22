@@ -62,7 +62,7 @@ export const workflowDto = z.object({
   steps: z.array(workflowStepSchema),
   /** Requests of this type still moving through the chain. */
   inProgress: z.number().int().nonnegative(),
-  updatedAt: z.iso.datetime(),
+  updatedAt: z.string().datetime(),
 });
 
 export const workflowListResponse = z.object({ items: z.array(workflowDto) });
@@ -118,7 +118,7 @@ export function conditionLabel(condition: WorkflowCondition | null): string {
     condition.field === 'AMOUNT'
       ? `₹${condition.value.toLocaleString('en-IN')}`
       : `${condition.value}`;
-  const operator = CONDITION_OPERATOR_LABEL[condition.operator];
+
   if (condition.operator === 'GT') return `Skipped when ${field} ≤ ${value}`;
   if (condition.operator === 'GTE') return `Skipped when ${field} < ${value}`;
   return `Skipped when ${field} ≥ ${value}`;

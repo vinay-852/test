@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { Types } from 'mongoose';
 import { AuditEventModel } from '../src/models/auditEvent.model.js';
 import { DelegationModel } from '../src/models/delegation.model.js';
 import { LeaveBalanceModel } from '../src/models/leaveBalance.model.js';
@@ -35,7 +36,7 @@ async function seedRequest(
   const steps = approvers.map((approver, position) => ({
     index: position + 1,
     role: (position === 0 ? 'MANAGER' : 'HR') as 'MANAGER' | 'HR',
-    approverId: approver.id,
+    approverId: new Types.ObjectId(approver.id),
     status: 'PENDING' as const,
     actedAt: null,
     comment: null,
@@ -47,8 +48,8 @@ async function seedRequest(
   const request = await RequestModel.create({
     type: 'LEAVE',
     status: options.status ?? 'PENDING',
-    requesterId,
-    managerId: approvers[0]?.id ?? null,
+    requesterId: new Types.ObjectId(requesterId),
+    managerId: approvers[0] ? new Types.ObjectId(approvers[0].id) : null,
     leaveCategory: 'ANNUAL',
     reason: 'Year-end trip',
     from: '2026-12-28',

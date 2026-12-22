@@ -9,7 +9,7 @@ import type {
   RequesterContextDto,
   Role,
 } from '@approveit/shared';
-import type { Types } from 'mongoose';
+import { Types } from 'mongoose';
 import { AuditEventModel } from '../models/auditEvent.model.js';
 import { DelegationModel } from '../models/delegation.model.js';
 import { LeaveBalanceModel } from '../models/leaveBalance.model.js';
@@ -37,7 +37,7 @@ const POPULATE = [
 
 const isOversight = (role: Role) => role === 'HR' || role === 'ADMIN';
 
-const toObjectId = (value: string): Types.ObjectId => value as unknown as Types.ObjectId;
+const toObjectId = (value: string): Types.ObjectId => new Types.ObjectId(value);
 
 /** Midnight UTC of the day `now` falls in — the unit delegations are stored in. */
 const dayStart = (now: Date): Date =>
@@ -60,16 +60,19 @@ async function resolveAuthority(
 ): Promise<{ canAct: boolean; onBehalfOfId: Types.ObjectId | null }> {
   const step = request.steps.find((s) => s.index === request.currentStepIndex);
   if (!step?.approverId) return { canAct: false, onBehalfOfId: null };
-  if (step.approverId.toString() === actor.id) return { canAct: true, onBehalfOfId: null };
+  // `approverId` may be a populated user document, so compare the id inside it.
+  const approverRef = step.approverId as unknown as { _id?: Types.ObjectId };
+  const approverId = approverRef._id ?? step.approverId;
+  if (approverId.toString() === actor.id) return { canAct: true, onBehalfOfId: null };
 
   const today = dayStart(new Date());
   const delegate = await DelegationModel.exists({
-    fromUserId: step.approverId,
+    fromUserId: approverId,
     toUserId: toObjectId(actor.id),
     from: { $lte: today },
     to: { $gte: today },
   });
-  return delegate ? { canAct: true, onBehalfOfId: step.approverId } : { canAct: false, onBehalfOfId: null };
+  return delegate ? { canAct: true, onBehalfOfId: approverId } : { canAct: false, onBehalfOfId: null };
 }
 
 interface AuditInput {
@@ -132,7 +135,7 @@ function toInboxItem(
   return {
     ...toPopulatedRequestDto(doc),
     stepIndex: step.index,
-    onBehalfOf: covering && !mine && approver ? { id: approverId, name: approver.name } : null,
+    onBehalfOf: covering && !mine && approver && approverId ? { id: approverId, name: approver.name } : null,
     dueAt: step.dueAt?.toISOString() ?? null,
     timeoutHours: step.timeoutHours,
     version: toRequestVersion(doc),
@@ -199,27 +202,53 @@ export const ApprovalService = {
     const delegatedFrom = await activeDelegationsFor(actor.id, now);
     const delegatorIds = delegatedFrom.map((d) => d.fromUserId);
 
+    // A request counts only for the step it is waiting on. `$expr` compares that step's
+    // index with `currentStepIndex`, so a later approver does not see it early.
+    // The current step is the `currentStepIndex`-th entry (1-based). `$expr` runs at the
+    // top level and checks that step's approver, so a later approver never sees it early.
+    const stepOf = (approverId: Types.ObjectId | { $in: Types.ObjectId[] }) => {
+      const candidates = '$in' in approverId ? approverId.$in : [approverId];
+      return {
+        $expr: {
+          $let: {
+            vars: { step: { $arrayElemAt: ['$steps', { $subtract: ['$currentStepIndex', 1] }] } },
+            in: { $in: ['$$step.approverId', candidates] },
+          },
+        },
+      };
+    };
     const [waiting, delegated, decided] = await Promise.all([
-      RequestModel.countDocuments({ status: 'PENDING', 'steps.approverId': toObjectId(actor.id) }),
+      RequestModel.countDocuments({
+        status: 'PENDING',
+        $expr: {
+          $let: {
+            vars: { step: { $arrayElemAt: ['$steps', { $subtract: ['$currentStepIndex', 1] }] } },
+            in: { $eq: ['$$step.approverId', toObjectId(actor.id)] },
+          },
+        },
+      } as never),
       delegatorIds.length
-        ? RequestModel.countDocuments({ status: 'PENDING', 'steps.approverId': { $in: delegatorIds } })
+        ? RequestModel.countDocuments({
+            status: 'PENDING',
+            ...stepOf({ $in: delegatorIds }),
+          } as never)
         : 0,
       RequestModel.countDocuments({
         status: { $ne: 'PENDING' },
-        'steps.approverId': toObjectId(actor.id),
-      }),
+        ...stepOf(toObjectId(actor.id)),
+      } as never),
     ]);
 
     const filter: Record<string, unknown> = {};
     if (query.tab === 'decided') {
       filter.status = { $ne: 'PENDING' };
-      filter['steps.approverId'] = toObjectId(actor.id);
+      Object.assign(filter, stepOf(toObjectId(actor.id)));
     } else if (query.tab === 'delegated') {
       filter.status = 'PENDING';
-      filter['steps.approverId'] = { $in: delegatorIds };
+      Object.assign(filter, stepOf({ $in: delegatorIds }));
     } else {
       filter.status = 'PENDING';
-      filter['steps.approverId'] = toObjectId(actor.id);
+      Object.assign(filter, stepOf(toObjectId(actor.id)));
     }
     if (query.type) filter.type = query.type;
 

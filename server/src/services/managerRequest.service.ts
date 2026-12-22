@@ -5,7 +5,7 @@ import type {
   ManagerRequestListResponse,
   ManagerRequestQuery,
 } from '@approveit/shared';
-import type { Types } from 'mongoose';
+import { Types } from 'mongoose';
 import { ManagerRequestModel } from '../models/managerRequest.model.js';
 import { UserModel } from '../models/user.model.js';
 import { AppError } from '../utils/apiResponse.js';
@@ -162,8 +162,9 @@ export const ManagerRequestService = {
 
     const requestedManagerId = request.requestedManagerId._id
       ? request.requestedManagerId._id.toString()
-      : (request.requestedManagerId as unknown as Types.ObjectId).toString();
-    const requestedName = request.requestedManagerId.name || 'the new manager';
+      : new Types.ObjectId(request.requestedManagerId as unknown as string).toString();
+    const requestedManager = request.requestedManagerId as unknown as { name?: string };
+    const requestedName = requestedManager.name ?? 'the new manager';
 
     if (input.action === 'APPROVE') {
       if (await wouldLoop(employee._id.toString(), requestedManagerId)) {
@@ -171,12 +172,12 @@ export const ManagerRequestService = {
       }
       await UserModel.updateOne(
         { _id: employee._id },
-        { $set: { managerId: requestedManagerId as unknown as Types.ObjectId } },
+        { $set: { managerId: new Types.ObjectId(requestedManagerId) } },
       );
     }
 
     request.status = input.action === 'APPROVE' ? 'APPROVED' : 'REJECTED';
-    request.decidedBy = adminId as unknown as Types.ObjectId;
+    request.decidedBy = new Types.ObjectId(adminId);
     request.decidedAt = new Date();
     request.decisionComment = input.comment ?? null;
     await request.save();

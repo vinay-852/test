@@ -17,7 +17,7 @@ export const userListItemDto = z.object({
   leaveEntitled: z.number().nullable(),
   leaveUsed: z.number().nullable(),
   isActive: z.boolean(),
-  createdAt: z.iso.datetime(),
+  createdAt: z.string().datetime(),
 });
 
 export const userListQuery = paginationQuery.extend({
@@ -75,10 +75,10 @@ export const managerRequestDto = z.object({
   reason: z.string(),
   status: z.enum(MANAGER_REQUEST_STATUSES),
   decidedBy: z.object({ id: objectId, name: z.string() }).nullable(),
-  decidedAt: z.iso.datetime().nullable(),
+  decidedAt: z.string().datetime().nullable(),
   /** The Admin's comment when rejecting. */
   decisionComment: z.string().nullable(),
-  createdAt: z.iso.datetime(),
+  createdAt: z.string().datetime(),
 });
 
 export const managerRequestQuery = paginationQuery.extend({

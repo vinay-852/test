@@ -78,7 +78,7 @@ export function DataTable<T>({
     manualSorting: true,
     manualPagination: true,
     manualFiltering: true,
-    getRowId: (row: T) => getRowId(row),
+    getRowId: (row: T) => getRowId(row as T),
   });
 
   const sortableHeaders = table.getFlatHeaders().filter((header) => header.column.getCanSort());

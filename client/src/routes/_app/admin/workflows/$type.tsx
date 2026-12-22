@@ -11,7 +11,10 @@ import { useWorkflow } from '@/features/admin/hooks';
 const typeSchema = z.object({ type: z.enum(REQUEST_TYPES) });
 
 export const Route = createFileRoute('/_app/admin/workflows/$type')({
-  params: { parse: typeSchema.parse, stringify: typeSchema.stringify },
+  params: {
+    parse: (params) => typeSchema.parse(params),
+    stringify: (params) => ({ type: params.type }),
+  },
   head: () => ({ meta: [{ title: 'Workflow · Approvelt' }] }),
   component: WorkflowBuilderPage,
 });

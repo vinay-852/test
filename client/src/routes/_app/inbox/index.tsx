@@ -38,7 +38,6 @@ function InboxPage() {
   const [type, setType] = useState<RequestType | undefined>(undefined);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<'longest' | 'newest'>('longest');
-  const [activeIndex, setActiveIndex] = useState(0);
 
   const query = useMemo<InboxQuery>(
     () => ({ page: 1, pageSize: 20, tab, sort, type, search: search || undefined }),
@@ -47,9 +46,17 @@ function InboxPage() {
 
   const { data, isPending, isError, error, refetch } = useInbox(query);
   const items = data?.items ?? [];
+  // A new filter set starts from the first row. Remembering which filters the
+  // selection belongs to makes that a render-time fact, not an effect.
+  const filterKey = `${tab}|${type ?? ''}|${search}`;
+  const [selection, setSelection] = useState({ key: filterKey, index: 0 });
+  const activeIndex = selection.key === filterKey ? selection.index : 0;
+  const setActiveIndex = (next: number | ((index: number) => number)) =>
+    setSelection((previous) => {
+      const base = previous.key === filterKey ? previous.index : 0;
+      return { key: filterKey, index: typeof next === 'function' ? next(base) : next };
+    });
   const counts = data?.counts;
-
-  useEffect(() => setActiveIndex(0), [tab, type, search]);
 
   // J/K move the selection, Enter opens the highlighted row.
   useEffect(() => {
@@ -74,7 +81,7 @@ function InboxPage() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [items, activeIndex, navigate]);
+  }, [items, activeIndex, navigate, setActiveIndex]);
 
   const tabCount = (value: InboxTab) =>
     value === 'waiting' ? counts?.waiting : value === 'delegated' ? counts?.delegated : counts?.decided;

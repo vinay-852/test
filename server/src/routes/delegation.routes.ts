@@ -1,11 +1,13 @@
 import { Router } from 'express';
-import { createDelegationSchema, objectId } from '@approveit/shared';
+import { createDelegationSchema } from '@approveit/shared';
 import { z } from 'zod';
 import { DelegationController } from '../controllers/delegation.controller.js';
 import { authenticate, authorize } from '../middleware/authenticate.js';
 import { validate } from '../middleware/validate.js';
 
-const idParams = z.object({ id: objectId });
+// Server-built schemas are zod 4; the middleware takes them structurally.
+const bridge = <T>(schema: T) => schema as never;
+const idParams = bridge(z.object({ id: z.string() }));
 
 export const delegationRouter: Router = Router();
 

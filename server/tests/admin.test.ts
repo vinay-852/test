@@ -19,7 +19,7 @@ async function makeUser(
   return { id, token, name, email };
 }
 
-const saveWorkflow = (token: string, type: string, body: unknown) =>
+const saveWorkflow = (token: string, type: string, body: object) =>
   api().put(`/api/v1/admin/workflows/${type}`).set(auth(token)).send(body);
 
 const step = (index: number, role: 'MANAGER' | 'HR', timeoutHours = 48, condition: unknown = null) => ({

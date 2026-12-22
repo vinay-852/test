@@ -4,6 +4,7 @@ import type {
   AuditQuery,
   AuditTimelineResponse,
 } from '@approveit/shared';
+import { Types } from 'mongoose';
 import { AuditEventModel, type AuditEventDocument } from '../models/auditEvent.model.js';
 import { buildPagination } from '../utils/pagination.js';
 
@@ -21,7 +22,7 @@ const toAuditDto = (doc: AuditEventDocument): AuditEventDto => {
     id: doc._id.toString(),
     requestId: doc.requestId.toString(),
     type: doc.type,
-    actor: actor ? { id: actor._id.toString(), name: actor.name, role: actor.role } : null,
+    actor: actor ? { id: actor._id.toString(), name: actor.name } : null,
     message: doc.message,
     at: doc.at.toISOString(),
     onBehalfOf: onBehalfOf?.name ?? null,
@@ -56,7 +57,9 @@ export const AuditService = {
   },
 
   async timeline(requestId: string): Promise<AuditTimelineResponse> {
-    const docs = await AuditEventModel.find({ requestId }).populate(POPULATE).sort({ at: 1 });
+    const docs = await AuditEventModel.find({ requestId: new Types.ObjectId(requestId) })
+      .populate(POPULATE)
+      .sort({ at: 1 });
     return { requestId, items: docs.map(toAuditDto) };
   },
 };

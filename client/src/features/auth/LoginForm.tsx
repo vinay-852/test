@@ -55,6 +55,7 @@ export function LoginForm({ redirectTo = '/dashboard' }: { redirectTo?: string }
             type="email"
             autoComplete="email"
             autoFocus
+            required
             aria-invalid={Boolean(errors.email)}
             aria-describedby={describedBy('email', errors.email?.message)}
             {...register('email')}
@@ -65,6 +66,7 @@ export function LoginForm({ redirectTo = '/dashboard' }: { redirectTo?: string }
           <Input
             id="password"
             type="password"
+            required
             autoComplete="current-password"
             aria-invalid={Boolean(errors.password)}
             aria-describedby={describedBy('password', errors.password?.message)}

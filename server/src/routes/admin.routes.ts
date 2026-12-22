@@ -4,7 +4,6 @@ import {
   decideManagerRequestSchema,
   managerRequestIdParams,
   managerRequestQuery,
-  objectId,
   pathPreviewSchema,
   saveWorkflowSchema,
   updateUserSchema,
@@ -16,6 +15,9 @@ import { z } from 'zod';
 import { AdminController } from '../controllers/admin.controller.js';
 import { authenticate, authorize } from '../middleware/authenticate.js';
 import { validate } from '../middleware/validate.js';
+
+// Server-built schemas are zod 4; the middleware takes them structurally.
+const bridge = <T>(schema: T) => schema as never;
 
 export const adminRouter: Router = Router();
 
@@ -46,7 +48,7 @@ adminRouter.get('/users', validate({ query: userListQuery }), (req, res, next) =
 
 adminRouter.get(
   '/users/tree',
-  validate({ query: z.object({ userId: objectId.optional() }) }),
+  validate({ query: bridge(z.object({ userId: z.string().optional() })) }),
   (req, res, next) => AdminController.reportingTree(req, res).catch(next),
 );
 

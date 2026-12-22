@@ -7,7 +7,7 @@ import type {
   DelegationStatus,
   Role,
 } from '@approveit/shared';
-import type { Types } from 'mongoose';
+import { Types } from 'mongoose';
 import { AuditEventModel } from '../models/auditEvent.model.js';
 import { DelegationModel } from '../models/delegation.model.js';
 import { UserModel } from '../models/user.model.js';
@@ -19,7 +19,7 @@ export interface Actor {
   role: Role;
 }
 
-const toObjectId = (value: string): Types.ObjectId => value as unknown as Types.ObjectId;
+const toObjectId = (value: string): Types.ObjectId => new Types.ObjectId(value);
 
 /** Midnight UTC of the day `now` falls in — delegations are stored per day. */
 const dayStart = (now: Date): Date =>
@@ -50,7 +50,7 @@ function windowLabel(from: Date, to: Date): string {
 }
 
 interface DelegationPerson {
-  id: string;
+  _id: Types.ObjectId;
   name: string;
   role: Role;
 }
@@ -72,7 +72,7 @@ const personOf = (
   fallback: string,
 ): { id: string; name: string; role: Role } =>
   isPerson(value)
-    ? { id: String(value.id), name: value.name, role: value.role }
+    ? { id: value._id.toString(), name: value.name, role: value.role }
     : { id: String(value), name: fallback, role: 'EMPLOYEE' };
 
 const POPULATE = [

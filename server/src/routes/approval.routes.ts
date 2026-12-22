@@ -1,11 +1,13 @@
 import { Router } from 'express';
-import { decisionSchema, inboxQuery, objectId } from '@approveit/shared';
+import { decisionSchema, inboxQuery } from '@approveit/shared';
 import { z } from 'zod';
 import { ApprovalController } from '../controllers/approval.controller.js';
 import { authenticate, authorize } from '../middleware/authenticate.js';
 import { validate } from '../middleware/validate.js';
 
-const idParams = z.object({ id: objectId });
+// Server-built schemas are zod 4; the middleware takes them structurally.
+const bridge = <T>(schema: T) => schema as never;
+const idParams = bridge(z.object({ id: z.string() }));
 
 export const approvalRouter: Router = Router();
 

@@ -100,7 +100,6 @@ function approverFor(role: ApproverRole, requester: RequesterContext): string | 
 function planFrom(
   steps: WorkflowStepSource[],
   requester: RequesterContext,
-  measure: PathMeasure,
 ): PlannedStep[] {
   return steps.map((step) => ({
     index: step.index,
@@ -134,7 +133,7 @@ export function buildApprovalPath(
     index: position + 1,
   }));
 
-  return planFrom(steps, requester, measure);
+  return planFrom(steps, requester);
 }
 
 export const totalTimeoutHours = (steps: PlannedStep[]) =>

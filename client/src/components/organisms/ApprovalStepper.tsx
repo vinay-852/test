@@ -77,7 +77,7 @@ export function ApprovalStepper({ request, className }: ApprovalStepperProps) {
       const isCurrent = waiting && step.index === request.currentStep.index;
       const state = stateOf(step, isCurrent);
       const who = step.approver ? step.approver.name : step.role === 'HR' ? 'HR approver' : 'Reporting manager';
-      const via = step.onBehalfOf ? ` for ${step.onBehalfOf.name}` : '';
+      const via = step.onBehalfOf ? ` for ${step.onBehalfOf}` : '';
       const sub = step.actedAt
         ? formatRelative(step.actedAt)
         : isCurrent

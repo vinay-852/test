@@ -53,7 +53,7 @@ describe('DecisionDialogs', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('keeps the submit button enabled so the error can explain itself', async () => {
+  it('keeps the submit button enabled so the error can explain itself', () => {
     renderHarness();
     expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled();
   });

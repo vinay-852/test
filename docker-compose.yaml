@@ -1,0 +1,76 @@
+# Approvelt — the whole app in one command: MongoDB + API + web.
+#
+#   podman-compose up -d --build      # or: docker compose up -d --build
+#   podman exec approveit_api npm run seed --workspace=@approveit/server
+#
+# Web   http://localhost:8080
+# API   http://localhost:4000/api/v1      Docs  http://localhost:4000/api-docs
+# Mongo localhost:27017 (also reachable from the host for mongosh / Compass)
+#
+# Every demo account uses the password Welcome@12 (see server/src/seed.ts).
+#
+# NOTE on the mongo image: kernels 6.19.0–7.0.13 (Fedora 43 ships 6.19) refuse to
+# start MongoDB 8/9. mongo:7.0 is unaffected and is the default here; bump to
+# mongo:8 once your kernel is outside that range.
+
+services:
+  mongo:
+    container_name: approveit_mongo
+    image: docker.io/library/mongo:7.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: approveit
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    container_name: approveit_api
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: '4000'
+      MONGO_URI: mongodb://mongo:27017/approveit
+      JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-me-please}
+      JWT_EXPIRES_IN: 8h
+      CORS_ORIGIN: http://localhost:8080
+    ports:
+      - '4000:4000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web:
+    container_name: approveit_web
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - '8080:80'
+
+volumes:
+  mongo-data:

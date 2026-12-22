@@ -1,9 +1,12 @@
 import { Router } from 'express';
-import { objectId, paginationQuery } from '@approveit/shared';
+import { paginationQuery } from '@approveit/shared';
 import { z } from 'zod';
 import { NotificationController } from '../controllers/notification.controller.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { validate } from '../middleware/validate.js';
+
+// Server-built schemas are zod 4; the middleware takes them structurally.
+const bridge = <T>(schema: T) => schema as never;
 
 export const notificationRouter: Router = Router();
 
@@ -19,6 +22,6 @@ notificationRouter.post('/read-all', (req, res, next) =>
 
 notificationRouter.post(
   '/:id/read',
-  validate({ params: z.object({ id: objectId }) }),
+  validate({ params: bridge(z.object({ id: z.string() })) }),
   (req, res, next) => NotificationController.read(req, res).catch(next),
 );

@@ -25,11 +25,15 @@ export function countWorkingDays(from: string, to: string): number {
   return count;
 }
 
+const isValidDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(parseDay(value).getTime());
+
+/** Dates in flight (a half-typed input) fall back to a dash rather than throwing. */
 export function formatDay(value: string, pattern = 'd MMM yyyy'): string {
-  return format(parseDay(value), pattern);
+  return isValidDay(value) ? format(parseDay(value), pattern) : '—';
 }
 
 export function formatDayRange(from: string, to: string): string {
+  if (!isValidDay(from) || !isValidDay(to)) return 'Pick the dates';
   if (from === to) return format(parseDay(from), 'd MMM yyyy');
   const sameMonth = from.slice(0, 7) === to.slice(0, 7);
   return `${format(parseDay(from), sameMonth ? 'd' : 'd MMM')} – ${format(parseDay(to), 'd MMM yyyy')}`;

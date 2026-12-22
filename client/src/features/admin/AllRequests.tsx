@@ -15,7 +15,7 @@ import { StatusBadge, TypeBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DataTable } from '@/components/ui/data-table';
-import { EmptyState } from '@/components/ui/async-state';
+import { EmptyState, ErrorState } from '@/components/ui/async-state';
 import { Input } from '@/components/ui/input';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { dayWord, formatDayRange, formatMoney, formatRelative } from '@/lib/format';

@@ -19,9 +19,12 @@ export function Field({ id, label, required, hint, error, className, children }:
       <Label htmlFor={id}>
         {label}
         {required ? (
-          <span className="ml-0.5 text-rejected" aria-hidden="true">
-            *
-          </span>
+          <>
+            <span className="ml-0.5 text-rejected" aria-hidden="true">
+              *
+            </span>
+            <span className="sr-only"> (required)</span>
+          </>
         ) : null}
       </Label>
       {children}

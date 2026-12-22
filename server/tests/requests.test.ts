@@ -67,7 +67,7 @@ const nextRange = (workingDays: number) => {
   return { from: iso(start), to: iso(end), workingDays };
 };
 
-const raise = (token: string, body: unknown) =>
+const raise = (token: string, body: object) =>
   api().post('/api/v1/requests').set(auth(token)).send(body);
 
 describe('working days', () => {

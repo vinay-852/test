@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { EmptyState } from '@/components/ui/async-state';
+import { EmptyState, ErrorState } from '@/components/ui/async-state';
 import { Field } from '@/components/ui/field';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';

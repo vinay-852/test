@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { Resolver } from 'react-hook-form';
 import { CheckCircle2, Plane, Plus } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -95,7 +96,7 @@ export function WorkflowBuilder({ type, workflow }: WorkflowBuilderProps) {
   const save = useSaveWorkflow(type);
 
   const form = useForm<WorkflowDraft, unknown, ValidWorkflow>({
-    resolver: zodResolver(draftSchema),
+    resolver: zodResolver(draftSchema) as Resolver<WorkflowDraft, unknown, ValidWorkflow>,
     defaultValues: { name: workflow.name, active: workflow.active, steps: workflow.steps },
     mode: 'onSubmit',
   });
@@ -419,14 +420,18 @@ export function WorkflowBuilder({ type, workflow }: WorkflowBuilderProps) {
                 type={type}
                 workingDays={previewDays}
                 amount={previewAmount}
-                steps={steps.map((step, position) => ({
-                  index: position + 1,
-                  role: step.role,
-                  timeoutHours: step.timeoutHours,
-                  skipped: false,
-                  reason: null,
-                  condition: step.condition,
-                }))}
+                steps={steps.flatMap((step, position) =>
+                  step.role
+                    ? [{
+                        index: position + 1,
+                        role: step.role,
+                        timeoutHours: step.timeoutHours,
+                        skipped: false,
+                        reason: null,
+                        condition: step.condition,
+                      }]
+                    : [],
+                )}
                 className="max-w-none"
               />
             )}

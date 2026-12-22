@@ -33,7 +33,7 @@ export const AUDIT_EVENT_TYPES = [
 ] as const;
 export type AuditEventType = (typeof AUDIT_EVENT_TYPES)[number];
 
-const isoDate = z.iso.date();
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a YYYY-MM-DD date');
 const reason = z
   .string()
   .trim()
@@ -42,22 +42,21 @@ const reason = z
 
 const dateRange = { from: isoDate, to: isoDate };
 
-export const leaveSchema = z
-  .object({
-    type: z.literal('LEAVE'),
-    category: z.enum(LEAVE_CATEGORIES),
-    ...dateRange,
-    reason,
-  })
-  .refine((v) => v.to >= v.from, { message: 'The end date cannot be before the start date', path: ['to'] });
+/** The end date may equal the start date but never come before it. */
+const orderedRange = 'The end date cannot be before the start date';
 
-export const wfhSchema = z
-  .object({
-    type: z.literal('WFH'),
-    ...dateRange,
-    reason,
-  })
-  .refine((v) => v.to >= v.from, { message: 'The end date cannot be before the start date', path: ['to'] });
+export const leaveSchema = z.object({
+  type: z.literal('LEAVE'),
+  category: z.enum(LEAVE_CATEGORIES),
+  ...dateRange,
+  reason,
+});
+
+export const wfhSchema = z.object({
+  type: z.literal('WFH'),
+  ...dateRange,
+  reason,
+});
 
 export const expenseSchema = z.object({
   type: z.literal('EXPENSE'),
@@ -70,7 +69,10 @@ export const expenseSchema = z.object({
   description: reason,
 });
 
-export const createRequestSchema = z.discriminatedUnion('type', [leaveSchema, wfhSchema, expenseSchema]);
+/** Discriminated members must be plain objects, so the date order check lives here. */
+export const createRequestSchema = z
+  .discriminatedUnion('type', [leaveSchema, wfhSchema, expenseSchema])
+  .refine((v) => v.type === 'EXPENSE' || v.to >= v.from, { message: orderedRange, path: ['to'] });
 
 export const requestPerson = z.object({ id: objectId, name: z.string() });
 
@@ -81,10 +83,14 @@ export const requestStep = z.object({
   role: z.enum(APPROVER_ROLES),
   approver: requestApprover.nullable(),
   status: z.enum(STEP_STATUSES),
-  actedAt: z.iso.datetime().nullable(),
+  actedAt: z.string().datetime().nullable(),
   comment: z.string().nullable(),
-  /** Delegate who acted for the approver, when one did. */
-  onBehalfOf: requestApprover.nullable(),
+  /** Name of the delegate who acted for the approver, when one did. */
+  onBehalfOf: z.string().nullable(),
+  /** Escalation timeout configured for this step, in hours. */
+  timeoutHours: z.number().int().min(1),
+  /** When the step escalates if nobody acts. */
+  dueAt: z.string().datetime().nullable(),
 });
 
 export const requestDates = z.object({ from: isoDate, to: isoDate, workingDays: z.number().int().min(0) });
@@ -93,7 +99,7 @@ export const requestCurrentStep = z.object({
   index: z.number().int().min(1),
   total: z.number().int().min(1),
   approver: requestApprover.nullable(),
-  dueAt: z.iso.datetime().nullable(),
+  dueAt: z.string().datetime().nullable(),
   timeoutHours: z.number().int().min(1),
 });
 
@@ -109,8 +115,8 @@ export const requestDto = z.object({
   currentStep: requestCurrentStep,
   steps: z.array(requestStep),
   balanceImpact: z.string(),
-  raisedAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
+  raisedAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
   canWithdraw: z.boolean(),
   canCancel: z.boolean(),
   canEdit: z.boolean(),
@@ -122,7 +128,7 @@ export const auditEventDto = z.object({
   type: z.enum(AUDIT_EVENT_TYPES),
   actor: requestPerson.nullable(),
   message: z.string(),
-  at: z.iso.datetime(),
+  at: z.string().datetime(),
   onBehalfOf: z.string().nullable(),
 });
 
